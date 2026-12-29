@@ -3342,7 +3342,7 @@
     <button class="btn-secondary btn-sm" id="hdr-art-btn" onclick="openArtPackModal()">🎨 イラスト<span class="art-btn-badge" id="hdr-art-badge">0/468</span></button>
     <button class="btn-secondary btn-sm" onclick="openModal('modal-settings')">⚙️ DB</button>
     <button class="btn-danger btn-sm" onclick="logout()">ログアウト</button>
-    <span class="version-badge" id="app-version">V2.0.0</span>
+    <span class="version-badge" id="app-version">V2.0.1</span>
   </div>
 </header>
 
@@ -4475,12 +4475,12 @@
   <div class="modal-box" style="text-align:left;">
     <h2 style="text-align:center;">⚙️ Supabase データベース設定</h2>
     <p style="font-size:0.82rem; color:var(--text-muted); margin-bottom:12px;">
-      SupabaseのProject URLとAnon Keyを設定するとクラウド保存モードになります。未入力時はブラウザローカル保存モードで動作します。
+      デフォルトのSupabase接続情報が埋め込み済みです。未変更のままクラウド保存モードで動作します（別のProject URLとAnon/Publishable Keyへ変更することもできます）。
     </p>
     <div class="form-group">
       <label style="font-size:0.8rem;">Supabase Project URL</label>
       <input type="text" id="cfg-sb-url" placeholder="https://xxxx.supabase.co">
-      <label style="font-size:0.8rem;">Supabase Anon Key</label>
+      <label style="font-size:0.8rem;">Supabase Publishable / Anon Key</label>
       <input type="text" id="cfg-sb-key" placeholder="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...">
     </div>
     <div style="display:flex; gap:10px; justify-content:flex-end;">
@@ -4499,7 +4499,7 @@
       新しいバージョンが公開されています。旧バージョンではプレイできません。
     </p>
     <div style="background:rgba(15,23,42,0.85); border:1px solid #334155; border-radius:10px; padding:12px; margin-bottom:16px; font-size:0.86rem;">
-      <div style="color:#94a3b8;">現在のバージョン: <strong id="ver-block-current" style="color:#fb7185;">V2.0.0</strong></div>
+      <div style="color:#94a3b8;">現在のバージョン: <strong id="ver-block-current" style="color:#fb7185;">V2.0.1</strong></div>
       <div style="color:#94a3b8; margin-top:4px;">最新バージョン: <strong id="ver-block-latest" style="color:#4ade80;">-</strong></div>
     </div>
     <a id="version-block-link" href="#" target="_blank" rel="noopener noreferrer" class="btn-primary" style="display:none; text-decoration:none; margin-bottom:10px;">📥 最新版を開く</a>
@@ -4511,7 +4511,7 @@
 // ============================================================================
 // 0. SAFE STORAGE & SUPABASE INIT
 // ============================================================================
-const APP_VERSION = 'V2.0.0';
+const APP_VERSION = 'V2.0.1';
 document.addEventListener('DOMContentLoaded', () => {
   const verEl = document.getElementById('app-version');
   if (verEl) verEl.textContent = APP_VERSION;
@@ -4542,10 +4542,12 @@ function safeStorageRemove(key) {
   } catch (e) {}
 }
 
+const DEFAULT_SB_URL = 'https://leedambfisqjnrpidtxz.supabase.co';
+const DEFAULT_SB_KEY = 'sb_publishable_LezEYBt6gvojWsoAWqfUgg_pyx0cE1N';
 let sbClient = null;
 function initSupabase() {
-  const url = safeStorageGet('ec_sb_url') || '';
-  const key = safeStorageGet('ec_sb_key') || '';
+  const url = (safeStorageGet('ec_sb_url') || '').trim() || DEFAULT_SB_URL;
+  const key = (safeStorageGet('ec_sb_key') || '').trim() || DEFAULT_SB_KEY;
   document.getElementById('cfg-sb-url').value = url;
   document.getElementById('cfg-sb-key').value = key;
   if (url && key && window.supabase) {
@@ -4575,8 +4577,10 @@ function initSupabase() {
 
 // 3371行目付近: saveSupabaseConfig の末尾で即チェック
 function saveSupabaseConfig() {
-  safeStorageSet('ec_sb_url', document.getElementById('cfg-sb-url').value.trim());
-  safeStorageSet('ec_sb_key', document.getElementById('cfg-sb-key').value.trim());
+  const newUrl = document.getElementById('cfg-sb-url').value.trim();
+  const newKey = document.getElementById('cfg-sb-key').value.trim();
+  if (newUrl) safeStorageSet('ec_sb_url', newUrl); else safeStorageRemove('ec_sb_url');
+  if (newKey) safeStorageSet('ec_sb_key', newKey); else safeStorageRemove('ec_sb_key');
   initSupabase();
   closeModal('modal-settings');
   alert('データベース設定を保存しました。');
@@ -7132,7 +7136,7 @@ function exportDeckJson() {
 
   const payload = {
     app: 'ELEMENTAL CHRONICLE',
-    version: typeof APP_VERSION !== 'undefined' ? APP_VERSION : 'V2.0.0',
+    version: typeof APP_VERSION !== 'undefined' ? APP_VERSION : 'V2.0.1',
     exportedAt: new Date().toISOString(),
     deckName: deckName,
     cards: [...tempDeck],
@@ -8601,27 +8605,32 @@ function showP2PConnectError(message) {
 
 function cleanupOnlinePresenceOnUnload() {
   if (!currentUser) return;
-  const url = safeStorageGet('ec_sb_url') || '';
-  const key = safeStorageGet('ec_sb_key') || '';
+  const url = (safeStorageGet('ec_sb_url') || '').trim() || DEFAULT_SB_URL;
+  const key = (safeStorageGet('ec_sb_key') || '').trim() || DEFAULT_SB_KEY;
   if (!url || !key) return;
-  let token = key;
+  let accessToken = '';
   try {
     const projectRef = new URL(url).hostname.split('.')[0];
     const rawSession = safeStorageGet(`sb-${projectRef}-auth-token`);
     if (rawSession) {
       const parsed = JSON.parse(rawSession);
-      if (parsed?.access_token) token = parsed.access_token;
+      if (parsed?.access_token) accessToken = parsed.access_token;
     }
   } catch (e) {}
+  const reqHeaders = {
+    'Content-Type': 'application/json',
+    apikey: key
+  };
+  if (accessToken) {
+    reqHeaders.Authorization = `Bearer ${accessToken}`;
+  } else if (!key.startsWith('sb_')) {
+    reqHeaders.Authorization = `Bearer ${key}`;
+  }
   try {
     fetch(`${url}/rest/v1/profiles?id=eq.${encodeURIComponent(currentUser.id)}`, {
       method: 'PATCH',
       keepalive: true,
-      headers: {
-        'Content-Type': 'application/json',
-        apikey: key,
-        Authorization: `Bearer ${token}`
-      },
+      headers: reqHeaders,
       body: JSON.stringify({ is_online: false, in_battle: false, match_mode: null, peer_id: null })
     }).catch(() => {});
   } catch (e) {}
