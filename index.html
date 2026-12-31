@@ -3316,6 +3316,131 @@
     cursor: pointer;
   }
 
+
+  /* === ONLINE PRESENCE UI === */
+  .online-pill {
+    border-color: rgba(52, 211, 153, 0.45);
+    background: rgba(6, 78, 59, 0.35);
+    color: #d1fae5;
+    font-size: 0.82rem;
+    white-space: nowrap;
+  }
+  .online-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    display: inline-block;
+    flex-shrink: 0;
+    background: #94a3b8;
+    box-shadow: 0 0 0 0 rgba(148, 163, 184, 0.5);
+  }
+  .online-dot.live {
+    background: #34d399;
+    animation: ec-online-pulse 2s infinite;
+  }
+  .online-dot.local {
+    background: #fbbf24;
+    box-shadow: 0 0 6px rgba(251, 191, 36, 0.65);
+  }
+  @keyframes ec-online-pulse {
+    0% { box-shadow: 0 0 0 0 rgba(52, 211, 153, 0.65); }
+    70% { box-shadow: 0 0 0 6px rgba(52, 211, 153, 0); }
+    100% { box-shadow: 0 0 0 0 rgba(52, 211, 153, 0); }
+  }
+  .online-login-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    margin-top: 8px;
+    padding: 4px 12px;
+    border-radius: 99px;
+    background: rgba(15, 23, 42, 0.8);
+    border: 1px solid rgba(52, 211, 153, 0.35);
+    font-size: 0.8rem;
+    color: #d1fae5;
+  }
+  .online-home-strip {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-top: 10px;
+    padding: 8px 12px;
+    border-radius: 10px;
+    background: rgba(15, 23, 42, 0.72);
+    border: 1px solid rgba(52, 211, 153, 0.3);
+    font-size: 0.82rem;
+  }
+  .online-home-metrics {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-left: auto;
+    color: #e2e8f0;
+  }
+  .online-pvp-card {
+    margin-top: 12px;
+    padding: 14px 16px;
+    border-radius: 14px;
+    background: linear-gradient(135deg, rgba(6, 78, 59, 0.25), rgba(15, 23, 42, 0.92));
+    border: 1px solid rgba(52, 211, 153, 0.38);
+  }
+  .online-pvp-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin-bottom: 10px;
+  }
+  .online-mode-tag {
+    font-size: 0.72rem;
+    font-weight: 700;
+    padding: 2px 9px;
+    border-radius: 99px;
+    background: rgba(30, 41, 59, 0.9);
+    border: 1px solid rgba(148, 163, 184, 0.4);
+    color: #cbd5e1;
+  }
+  .online-mode-tag.live {
+    background: rgba(6, 95, 70, 0.65);
+    border-color: rgba(52, 211, 153, 0.55);
+    color: #a7f3d0;
+  }
+  .online-mode-tag.local {
+    background: rgba(120, 53, 15, 0.55);
+    border-color: rgba(251, 191, 36, 0.55);
+    color: #fde68a;
+  }
+  .online-pvp-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+  }
+  @media (max-width: 520px) { .online-pvp-grid { grid-template-columns: 1fr; } }
+  .online-pvp-stat {
+    background: rgba(9, 13, 22, 0.68);
+    border: 1px solid var(--border-color);
+    border-radius: 10px;
+    padding: 8px 12px;
+    text-align: center;
+  }
+  .online-pvp-label {
+    font-size: 0.74rem;
+    color: #94a3b8;
+    margin-bottom: 2px;
+  }
+  .online-pvp-val {
+    font-size: 1.3rem;
+    font-weight: 900;
+    line-height: 1.2;
+  }
+  .online-pvp-val small {
+    font-size: 0.78rem;
+    font-weight: 700;
+    color: #94a3b8;
+  }
 </style>
 </head>
 <body>
@@ -3339,10 +3464,11 @@
     <button class="btn-secondary btn-sm" onclick="showScreen('trade')">🤝 交換</button>
     <button class="btn-info btn-sm" onclick="openRulesModal()">📜 ルール</button>
     <button class="btn-secondary btn-sm" onclick="showScreen('home')">🏠 ホーム</button>
-    <button class="btn-secondary btn-sm" id="hdr-art-btn" onclick="openArtPackModal()">🎨 イラスト<span class="art-btn-badge" id="hdr-art-badge">0/468</span></button>
+    <div class="stat-pill online-pill" id="hdr-online-pill" title="現在のオンラインプレイヤー数"><span class="online-dot" id="hdr-online-dot"></span>オンライン <strong id="hdr-online-count">-</strong>人</div>
+    <button class="btn-secondary btn-sm" id="hdr-art-btn" onclick="openArtPackModal()">🎨 イラスト<span class="art-btn-badge" id="hdr-art-badge">0/581</span></button>
     <button class="btn-secondary btn-sm" onclick="openModal('modal-settings')">⚙️ DB</button>
     <button class="btn-danger btn-sm" onclick="logout()">ログアウト</button>
-    <span class="version-badge" id="app-version">V2.0.1</span>
+    <span class="version-badge" id="app-version">V2.0.3</span>
   </div>
 </header>
 
@@ -3350,7 +3476,8 @@
 <div id="screen-login" class="screen active">
   <div class="login-box">
     <h1>⚔️ ELEMENTAL CHRONICLE</h1>
-    <p>第1弾〜第10弾・戦略1v1カードバトル<br>好きなIDとパスワードで冒険を始めよう！</p>
+    <p>第1弾〜第11弾・戦略1v1カードバトル<br>好きなIDとパスワードで冒険を始めよう！</p>
+    <div class="online-login-badge" id="login-online-badge"><span class="online-dot" id="login-online-dot"></span><span>現在オンライン: <strong id="login-online-count">-</strong>人</span><span id="login-online-mode" style="color:#94a3b8; font-size:0.72rem;"></span></div>
     <div class="form-group">
       <label style="font-size:0.84rem;color:var(--text-muted);">プレイヤーID（半角英数字推奨）</label>
       <input type="text" id="login-id" placeholder="例: dragon_master" autocomplete="username">
@@ -3389,7 +3516,7 @@
         </button>
       </h2>
       <div style="font-size:0.78rem; color:var(--text-muted); font-family:monospace; margin-bottom:6px;">プレイヤーID: <span id="home-player-id">-</span></div>
-      <p style="color:var(--text-muted); font-size:0.86rem;">第1弾〜第10弾の全カードを集め、自分だけの最強40枚デッキで頂点を目指そう！</p>
+      <p style="color:var(--text-muted); font-size:0.86rem;">第1弾〜第11弾の全カードを集め、自分だけの最強40枚デッキで頂点を目指そう！</p>
       <div class="hero-stats-grid">
         <div class="hero-stat-box">
           <div class="hero-stat-label">現在レート</div>
@@ -3424,6 +3551,16 @@
           <div class="record-mini-val" id="home-rec-maxstreak" style="color:#fde047;">0連勝</div>
         </div>
       </div>
+      <div class="online-home-strip" id="home-online-strip">
+        <span class="online-dot" id="home-online-dot"></span>
+        <span style="font-weight:700; color:#d1fae5;">リアルタイム接続状況</span>
+        <span id="home-online-mode-label" style="color:#94a3b8; font-size:0.74rem;">接続確認中...</span>
+        <div class="online-home-metrics">
+          <span>全体: <strong id="home-online-total" style="color:#6ee7b7;">-</strong>人</span>
+          <span>待機中: <strong id="home-online-waiting" style="color:#fde047;">-</strong>人</span>
+          <span>対戦中: <strong id="home-online-battle" style="color:#7dd3fc;">-</strong>人</span>
+        </div>
+      </div>
     </div>
 
     <div class="hero-deck-box">
@@ -3453,7 +3590,7 @@
       <span class="menu-badge">パック＆エネ販売</span>
       <span class="menu-icon">📦</span>
       <h3>カードショップ</h3>
-      <p>第1弾〜第10弾パック開封＆エネルギーカード単品購入（1枚50コイン）！</p>
+      <p>第1弾〜第11弾パック開封＆エネルギーカード単品購入（1枚50コイン）！</p>
     </div>
     <div class="menu-card" onclick="showScreen('deck')">
       <span class="menu-badge">最大8デッキ</span>
@@ -3560,6 +3697,7 @@
     <button class="btn-secondary btn-sm pack-set-btn" data-set="8" onclick="selectPackSet(8, this)">第8弾 虹彩と皇竜の共鳴</button>
     <button class="btn-secondary btn-sm pack-set-btn" data-set="9" onclick="selectPackSet(9, this)">第9弾 天元と万象の創世記</button>
     <button class="btn-secondary btn-sm pack-set-btn" data-set="10" onclick="selectPackSet(10, this)">第10弾 創世とオメガの鼓動</button>
+    <button class="btn-secondary btn-sm pack-set-btn" data-set="11" onclick="selectPackSet(11, this)">第11弾 星界の終焉と新創世</button>
   </div>
 
   <div class="pack-grid">
@@ -3698,6 +3836,7 @@
             <option value="8">第8弾</option>
             <option value="9">第9弾</option>
             <option value="10">第10弾</option>
+            <option value="11">第11弾</option>
             <option value="promo">プロモカード</option>
           </select>
           <select id="flt-cat" onchange="renderCollection()">
@@ -3763,6 +3902,7 @@
         <option value="8">第8弾 虹彩と皇竜の共鳴</option>
         <option value="9">第9弾 天元と万象の創世記</option>
         <option value="10">第10弾 創世とオメガの鼓動</option>
+        <option value="11">第11弾 星界の終焉と新創世</option>
         <option value="promo">プロモカード</option>
       </select>
       <select id="enc-flt-pack" onchange="renderEncyclopedia()">
@@ -3964,6 +4104,7 @@
             <option value="8">第8弾</option>
             <option value="9">第9弾</option>
             <option value="10">第10弾</option>
+            <option value="11">第11弾</option>
           </select>
           <select id="trd-flt-cat" onchange="renderTradeCollection()">
             <option value="all">全種類</option>
@@ -3996,6 +4137,30 @@
 <!-- 6. ONLINE PVP SCREEN -->
 <div id="screen-pvp" class="screen">
   <h2>⚡ オンライン対戦 (P2Pリアルタイム)</h2>
+  <div class="online-pvp-card" id="pvp-online-card">
+    <div class="online-pvp-head">
+      <div style="display:flex; align-items:center; gap:8px;">
+        <span class="online-dot" id="pvp-online-dot"></span>
+        <strong style="font-size:0.95rem; color:#f8fafc;">現在のオンラインプレイヤー状況</strong>
+      </div>
+      <span class="online-mode-tag" id="pvp-online-mode">接続確認中</span>
+    </div>
+    <div class="online-pvp-grid">
+      <div class="online-pvp-stat">
+        <div class="online-pvp-label">全体オンライン</div>
+        <div class="online-pvp-val" style="color:#6ee7b7;"><span id="pvp-online-total">-</span><small> 人</small></div>
+      </div>
+      <div class="online-pvp-stat">
+        <div class="online-pvp-label">マッチング待機中</div>
+        <div class="online-pvp-val" style="color:#fde047;"><span id="pvp-online-waiting">-</span><small> 人</small></div>
+      </div>
+      <div class="online-pvp-stat">
+        <div class="online-pvp-label">PvP対戦中</div>
+        <div class="online-pvp-val" style="color:#7dd3fc;"><span id="pvp-online-battle">-</span><small> 人</small></div>
+      </div>
+    </div>
+    <div style="font-size:0.74rem; color:#94a3b8; margin-top:8px;" id="pvp-online-note">Supabase Realtime Presence で集計中（同一アカウントの複数タブは1人としてカウント）。</div>
+  </div>
   <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(300px, 1fr)); gap:18px; margin-top:16px;">
     <div class="pack-card">
       <h3>🌐 自動オンラインマッチング</h3>
@@ -4381,7 +4546,7 @@
     <div class="art-summary-bar">
       <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap; margin-bottom:6px;">
         <div style="font-size:0.9rem; font-weight:800; color:#f8fafc;">
-          イラスト適用状況：<span id="art-total-count" style="color:#fde047;">0</span> / 468 枚
+          イラスト適用状況：<span id="art-total-count" style="color:#fde047;">0</span> / 581 枚
         </div>
         <div style="font-size:0.76rem; color:#94a3b8;">
           保存先：IndexedDB ／ 合計サイズ：<span id="art-total-size">0 KB</span>
@@ -4403,7 +4568,7 @@
     </div>
 
     <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap; margin-bottom:8px;">
-      <strong style="font-size:0.86rem; color:#7dd3fc;">📥 追加ファイルダウンロード（2分割構成・WebP 240×150）</strong>
+      <strong style="font-size:0.86rem; color:#7dd3fc;">📥 追加ファイルダウンロード（第1〜10弾＋PROMO 2分割・第11弾は絵文字表示）</strong>
       <div style="display:flex; gap:6px; flex-wrap:wrap;">
         <button class="btn-primary btn-xs" onclick="ecLoadAllPacksFromUrls()">⚡ 2パック一括取得＆適用</button>
         <button class="btn-secondary btn-xs" onclick="ecSavePackUrls()">URL設定を保存</button>
@@ -4499,7 +4664,7 @@
       新しいバージョンが公開されています。旧バージョンではプレイできません。
     </p>
     <div style="background:rgba(15,23,42,0.85); border:1px solid #334155; border-radius:10px; padding:12px; margin-bottom:16px; font-size:0.86rem;">
-      <div style="color:#94a3b8;">現在のバージョン: <strong id="ver-block-current" style="color:#fb7185;">V2.0.1</strong></div>
+      <div style="color:#94a3b8;">現在のバージョン: <strong id="ver-block-current" style="color:#fb7185;">V2.0.3</strong></div>
       <div style="color:#94a3b8; margin-top:4px;">最新バージョン: <strong id="ver-block-latest" style="color:#4ade80;">-</strong></div>
     </div>
     <a id="version-block-link" href="#" target="_blank" rel="noopener noreferrer" class="btn-primary" style="display:none; text-decoration:none; margin-bottom:10px;">📥 最新版を開く</a>
@@ -4511,7 +4676,7 @@
 // ============================================================================
 // 0. SAFE STORAGE & SUPABASE INIT
 // ============================================================================
-const APP_VERSION = 'V2.0.1';
+const APP_VERSION = 'V2.0.3';
 document.addEventListener('DOMContentLoaded', () => {
   const verEl = document.getElementById('app-version');
   if (verEl) verEl.textContent = APP_VERSION;
@@ -4567,11 +4732,13 @@ function initSupabase() {
       document.getElementById('db-mode-badge').textContent = 'SUPABASE ONLINE';
       document.getElementById('db-mode-badge').style.background = '#14532d';
       document.getElementById('db-mode-badge').style.color = '#86efac';
+      if (typeof initOnlinePresence === 'function') setTimeout(initOnlinePresence, 0);
       return true;
     } catch (e) { console.error(e); }
   }
   sbClient = null;
   document.getElementById('db-mode-badge').textContent = 'LOCAL MODE';
+  if (typeof initOnlinePresence === 'function') setTimeout(initOnlinePresence, 0);
   return false;
 }
 
@@ -5647,7 +5814,7 @@ const CARD_DB = [
   { id: 's_9_3', set: 9, rarity: 'SR', category: 'special', subType: 'normal', icon: '🏛️🌟', name: '創世の聖域', effect: 'heal_all_30', desc: '【SP】自分の場のモンスター全員のHPを30回復する。' },
   { id: 's_9_4', set: 9, rarity: 'USR', category: 'special', subType: 'normal', icon: '🌠👑', name: '天元の奇跡', effect: 'star_miracle', desc: '【SP】味方全員のHP50回復＆状態異常をすべて回復し、山札から2枚引く。' },
 
-  // ================= 第10弾『創世とオメガの鼓動』全150種 =================
+  // ================= 第10弾『創世とオメガの鼓動』全113種 =================
 
   // --- 草属性（18種） ---
   { id: 'm_10g1', set: 10, rarity: 'C', category: 'monster', stage: 0, attr: 'grass', icon: '🌱🧚', name: '新緑の妖精シルフィ', hp: 60, retreat: 1, skills: [{ name: 'リーフショット', cost: { grass: 1 }, dmg: 20 }] },
@@ -5690,7 +5857,6 @@ const CARD_DB = [
   { id: 'm_10w18', set: 10, rarity: 'USR', category: 'monster', stage: 0, attr: 'water', heartLoss: 2, icon: '🐋🌊', name: '創世海神オメガ・リヴァイアサン', hp: 190, retreat: 2, skills: [{ name: '蒼穹の潮流', cost: { water: 2 }, dmg: 60, effect: 'draw_2', desc: '山札から2枚引く' }, { name: 'アトランティス・カタストロフ', cost: { water: 4 }, dmg: 150, effect: 'snipe_all_15', desc: '相手ベンチ全員にも15ダメ' }] },
 
   // --- 炎属性（18種） ---
-  { id: 'm_10f1', set: 10, rarity: 'C', category: 'monster', stage: 0, attr: 'fire', icon: '🔥✨', name: '火の粉の精霊ウィスプ', hp: 50, retreat: 1, skills: [{ name: 'フレイムスパーク', cost: { fire: 1 }, dmg: 25 }] },
   { id: 'm_10f2', set: 10, rarity: 'U', category: 'monster', stage: 1, evolvesFrom: '火の粉の精霊ウィスプ', attr: 'fire', icon: '🦁🔥', name: '紅蓮の獅子レオン・フレア', hp: 90, retreat: 1, skills: [{ name: '灼熱の牙', cost: { fire: 1 }, dmg: 20, effect: 'burn', desc: '相手をやけど状態にする' }, { name: 'ブレイズクロー', cost: { fire: 2 }, dmg: 60 }] },
   { id: 'm_10f3', set: 10, rarity: 'RR', category: 'monster', stage: 2, evolvesFrom: '紅蓮の獅子レオン・フレア', attr: 'fire', icon: '🦁☀️', name: '炎帝獅子王ソル・レオン', hp: 150, retreat: 2, skills: [{ name: '太陽の咆哮', cost: { fire: 2 }, dmg: 60, effect: 'burn', desc: '相手をやけど状態にする' }, { name: 'プロミネンス・バースト', cost: { fire: 3 }, dmg: 120, effect: 'discard_self_ene_1', desc: '自分エネ1個トラッシュ' }] },
   { id: 'm_10f4', set: 10, rarity: 'C', category: 'monster', stage: 0, attr: 'fire', icon: '💣🔥', name: '火炎スライム・ボム', hp: 60, retreat: 1, skills: [{ name: 'じばくタックル', cost: { fire: 1 }, dmg: 35, effect: 'recoil_10', desc: '自分にも10ダメージ' }] },
@@ -5705,7 +5871,6 @@ const CARD_DB = [
   { id: 'm_10f13', set: 10, rarity: 'U', category: 'monster', stage: 0, attr: 'fire', icon: '🔱🔥', name: '業火の槍使いイグニス', hp: 80, retreat: 2, skills: [{ name: 'フレイムランス', cost: { fire: 1 }, dmg: 20, effect: 'equip_bonus_20', desc: '装備中なら+20ダメ' }, { name: 'クリムゾンスラスト', cost: { fire: 2 }, dmg: 55 }] },
   { id: 'm_10f14', set: 10, rarity: 'R', category: 'monster', stage: 0, attr: 'fire', icon: '🥊🔥', name: '紅蓮の闘士ブレイズ', hp: 90, retreat: 1, skills: [{ name: 'バーニングフィスト', cost: { fire: 1 }, dmg: 30 }, { name: 'ヒートナックル', cost: { fire: 2 }, dmg: 65, effect: 'coin_bonus_15', desc: 'コイン表なら+15ダメ' }] },
   { id: 'm_10f15', set: 10, rarity: 'SR', category: 'monster', stage: 0, attr: 'fire', icon: '💣💥', name: 'メガトン・ボマー', hp: 130, retreat: 3, skills: [{ name: 'たいあたり', cost: { fire: 1 }, dmg: 30 }, { name: '自爆', cost: { fire: 4 }, dmg: 200, effect: 'self_destruct_50', desc: '相手ベンチ全員に50ダメ(使用後自分は気絶)' }] },
-  { id: 'm_10f16', set: 10, rarity: 'SR', category: 'monster', stage: 0, attr: 'fire', icon: '🐦‍🔥👑', name: '不死鳥王フェニクス・ゼロ', hp: 120, retreat: 1, skills: [{ name: '転生の紅翼', cost: { fire: 2 }, dmg: 50, effect: 'heal_30', desc: '自分のHPを30回復' }, { name: 'エターナル・フレア', cost: { fire: 3 }, dmg: 95 }] },
   { id: 'm_10f17', set: 10, rarity: 'SR', category: 'monster', stage: 0, attr: 'fire', icon: '⚔️🔥', name: '煉獄の戦神アレス・ブレイズ', hp: 130, retreat: 3, skills: [{ name: '戦火の鉄槌', cost: { fire: 2 }, dmg: 50, effect: 'burn', desc: '相手をやけど状態にする' }, { name: 'ヘルブレイズ', cost: { fire: 3 }, dmg: 105, effect: 'coin_tail_recoil_20', desc: 'コイン裏なら自分にも20ダメ' }] },
   { id: 'm_10f18', set: 10, rarity: 'USR', category: 'monster', stage: 0, attr: 'fire', heartLoss: 2, icon: '☄️🔥', name: '創世炎神オメガ・イグニス', hp: 190, retreat: 3, skills: [{ name: '紅蓮の覇気', cost: { fire: 2 }, dmg: 70, effect: 'burn', desc: '相手をやけど状態にする' }, { name: 'カタストロフィ・プロミネンス', cost: { fire: 4 }, dmg: 160, effect: 'discard_self_ene_2', desc: '自分エネ2個トラッシュ' }] },
 
@@ -5723,15 +5888,12 @@ const CARD_DB = [
   { id: 'm_10t11', set: 10, rarity: 'C', category: 'monster', stage: 0, attr: 'thunder', icon: '🐭⚡', name: '静電気ネズミ・チュウボルト', hp: 50, retreat: 0, skills: [{ name: 'でんきショック', cost: { thunder: 1 }, dmg: 20 }] },
   { id: 'm_10t12', set: 10, rarity: 'U', category: 'monster', stage: 0, attr: 'thunder', icon: '🧚⚡', name: '雷光の妖精ルミナ・ボルト', hp: 60, retreat: 1, skills: [{ name: 'スパークキッス', cost: { thunder: 1 }, dmg: 20, effect: 'coin_paralyze', desc: 'コイン表なら相手マヒ' }] },
   { id: 'm_10t13', set: 10, rarity: 'U', category: 'monster', stage: 0, attr: 'thunder', icon: '🔋⚡', name: '電池ゴーレム・セル', hp: 80, retreat: 2, skills: [{ name: 'パワーチャージ', cost: { thunder: 1 }, dmg: 10, effect: 'shield_20', desc: '次ターン受ける技ダメ-20' }, { name: 'ショックウェーブ', cost: { thunder: 2 }, dmg: 45 }] },
-  { id: 'm_10t14', set: 10, rarity: 'R', category: 'monster', stage: 0, attr: 'thunder', icon: '🗡️⚡', name: '雷鳴の剣士ライデン', hp: 80, retreat: 1, skills: [{ name: '紫電一閃', cost: { thunder: 1 }, dmg: 20, effect: 'equip_bonus_20', desc: '装備中なら+20ダメ' }, { name: 'サンダーブレイド', cost: { thunder: 2 }, dmg: 55 }] },
   { id: 'm_10t15', set: 10, rarity: 'R', category: 'monster', stage: 0, attr: 'thunder', icon: '🔱⚡', name: '迅雷の槍騎士ヴァルキリー・ボルト', hp: 90, retreat: 1, skills: [{ name: 'ライトニングスラスト', cost: { thunder: 1 }, dmg: 30 }, { name: 'サンダージャベリン', cost: { thunder: 2 }, dmg: 60, effect: 'snipe_10', desc: '相手ベンチ1体にも10ダメ' }] },
   { id: 'm_10t16', set: 10, rarity: 'SR', category: 'monster', stage: 0, attr: 'thunder', icon: '🐉⚡', name: '天翔の雷竜ケツァルコアトル', hp: 120, retreat: 2, skills: [{ name: '雷雲の障壁', cost: { thunder: 2 }, dmg: 40, effect: 'shield_30', desc: '次ターン受ける技ダメ-30' }, { name: 'プラズマ・ストーム', cost: { thunder: 3 }, dmg: 95 }] },
   { id: 'm_10t17', set: 10, rarity: 'SR', category: 'monster', stage: 0, attr: 'thunder', icon: '🔨⚡', name: '機神トール・Mk3', hp: 130, retreat: 2, skills: [{ name: '雷神の鉄槌', cost: { thunder: 2 }, dmg: 50, effect: 'equip_bonus_30', desc: '装備中なら+30ダメ' }, { name: 'ギガ・ミョルニル', cost: { thunder: 3 }, dmg: 100 }] },
   { id: 'm_10t18', set: 10, rarity: 'USR', category: 'monster', stage: 0, attr: 'thunder', heartLoss: 2, icon: '🌩️👑', name: '創世雷神オメガ・ゼウス', hp: 190, retreat: 2, skills: [{ name: '神雷の裁き', cost: { thunder: 2 }, dmg: 60, effect: 'coin_paralyze', desc: 'コイン表なら相手マヒ' }, { name: 'ケラウノス・オーバーロード', cost: { thunder: 4 }, dmg: 150, effect: 'snipe_all_15', desc: '相手ベンチ全員にも15ダメ' }] },
 
   // --- 光属性（18種） ---
-  { id: 'm_10l1', set: 10, rarity: 'C', category: 'monster', stage: 0, attr: 'light', icon: '✨💧', name: '光の雫プティ', hp: 60, retreat: 1, skills: [{ name: 'シャインヒール', cost: { light: 1 }, dmg: 10, effect: 'heal_20', desc: '自分のHPを20回復' }] },
-  { id: 'm_10l2', set: 10, rarity: 'U', category: 'monster', stage: 1, evolvesFrom: '光の雫プティ', attr: 'light', icon: '🪽⚔️', name: '聖光の翼騎士ルミエル', hp: 100, retreat: 1, skills: [{ name: 'ホーリーエッジ', cost: { light: 1 }, dmg: 30 }, { name: '祝福の翼', cost: { light: 2 }, dmg: 55, effect: 'heal_bench_20', desc: '自分ベンチ全員のHPを20回復' }] },
   { id: 'm_10l3', set: 10, rarity: 'RR', category: 'monster', stage: 2, evolvesFrom: '聖光の翼騎士ルミエル', attr: 'light', icon: '👼✨', name: '大熾天使ガブリエル・レクス', hp: 160, retreat: 2, skills: [{ name: '天界の聖壁', cost: { light: 2 }, dmg: 50, effect: 'shield_30', desc: '次ターン受ける技ダメ-30' }, { name: 'セラフィック・ジャッジメント', cost: { light: 3 }, dmg: 115 }] },
   { id: 'm_10l4', set: 10, rarity: 'C', category: 'monster', stage: 0, attr: 'light', icon: '🦌🌟', name: '星屑の子鹿ステラ', hp: 50, retreat: 0, skills: [{ name: 'スターステップ', cost: { light: 1 }, dmg: 20 }] },
   { id: 'm_10l5', set: 10, rarity: 'U', category: 'monster', stage: 1, evolvesFrom: '星屑の子鹿ステラ', attr: 'light', icon: '🦌🌙', name: '月光の霊獣アルテミス', hp: 90, retreat: 1, skills: [{ name: '浄化の月光', cost: { light: 1 }, dmg: 20, effect: 'cure_self', desc: '自分の状態異常を回復' }, { name: 'ルナティックレイ', cost: { light: 2 }, dmg: 60 }] },
@@ -5743,17 +5905,10 @@ const CARD_DB = [
   { id: 'm_10l11', set: 10, rarity: 'C', category: 'monster', stage: 0, attr: 'light', icon: '🕯️✨', name: '希望の灯火ウィスプ・ライト', hp: 50, retreat: 0, skills: [{ name: 'フラッシュ', cost: { light: 1 }, dmg: 20 }] },
   { id: 'm_10l12', set: 10, rarity: 'U', category: 'monster', stage: 0, attr: 'light', icon: '🔮🌙', name: '星の占い師ルナ', hp: 70, retreat: 1, skills: [{ name: '星読み', cost: { light: 1 }, dmg: 10, effect: 'coin_draw_1', desc: 'コイン表なら山札から1枚引く' }, { name: 'スターダスト', cost: { light: 2 }, dmg: 45 }] },
   { id: 'm_10l13', set: 10, rarity: 'U', category: 'monster', stage: 0, attr: 'light', icon: '🕊️✨', name: '白鳩の使者ピース', hp: 60, retreat: 0, skills: [{ name: '癒やしの羽ばたき', cost: { light: 1 }, dmg: 15, effect: 'heal_15', desc: '自分のHPを15回復' }] },
-  { id: 'm_10l14', set: 10, rarity: 'R', category: 'monster', stage: 0, attr: 'light', icon: '🏇✨', name: '聖槍の騎士ランスロット', hp: 80, retreat: 1, skills: [{ name: '栄光の突き', cost: { light: 1 }, dmg: 20, effect: 'equip_bonus_20', desc: '装備中なら+20ダメ' }, { name: 'シャイニングランス', cost: { light: 2 }, dmg: 55 }] },
-  { id: 'm_10l15', set: 10, rarity: 'SR', category: 'monster', stage: 0, attr: 'light', icon: '🐉✨', name: '天界の白竜ルミナス', hp: 120, retreat: 1, skills: [{ name: '聖光ブレス', cost: { light: 2 }, dmg: 50, effect: 'draw_1', desc: '山札から1枚引く' }, { name: 'ヘブンズ・ノヴァ', cost: { light: 3 }, dmg: 95 }] },
   { id: 'm_10l16', set: 10, rarity: 'SR', category: 'monster', stage: 0, attr: 'light', icon: '🎲👼', name: 'フォーチュン・セラフ', hp: 120, retreat: 2, skills: [{ name: 'ギャンブル', cost: { light: 3 }, dmg: 60, effect: 'gamble_coin_10', desc: '裏が出るまでコインを回し、表が出るたびに+10ダメ' }] },
-  { id: 'm_10l17', set: 10, rarity: 'SR', category: 'monster', stage: 0, attr: 'light', icon: '⚖️☀️', name: '太陽の審判者ソラ', hp: 130, retreat: 2, skills: [{ name: '聖なる浄化', cost: { light: 2 }, dmg: 40, effect: 'heal_30_cure', desc: '自分の状態異常回復＆HP30回復' }, { name: 'ソーラー・パニッシュ', cost: { light: 3 }, dmg: 100 }] },
   { id: 'm_10l18', set: 10, rarity: 'USR', category: 'monster', stage: 0, attr: 'light', heartLoss: 2, icon: '☀️👑', name: '創世光神オメガ・アポロン', hp: 190, retreat: 2, skills: [{ name: '創世の陽光', cost: { light: 2 }, dmg: 60, effect: 'heal_40', desc: '自分のHPを40回復' }, { name: 'プロミネンス・アセンション', cost: { light: 4 }, dmg: 150, effect: 'shield_30', desc: '次ターン受ける技ダメ-30' }] },
 
   // --- 闇属性（18種） ---
-  { id: 'm_10d1', set: 10, rarity: 'C', category: 'monster', stage: 0, attr: 'dark', icon: '🦇🌑', name: '影の使い魔シャドウ', hp: 50, retreat: 0, skills: [{ name: 'ナイトバイト', cost: { dark: 1 }, dmg: 20 }] },
-  { id: 'm_10d2', set: 10, rarity: 'U', category: 'monster', stage: 1, evolvesFrom: '影の使い魔シャドウ', attr: 'dark', icon: '🧙‍♀️🔮', name: '黒衣の魔導姫ノクス', hp: 90, retreat: 1, skills: [{ name: 'カースミスト', cost: { dark: 1 }, dmg: 20, effect: 'poison', desc: '相手を毒状態にする' }, { name: 'ダークネスレイ', cost: { dark: 2 }, dmg: 60 }] },
-  { id: 'm_10d3', set: 10, rarity: 'RR', category: 'monster', stage: 2, evolvesFrom: '黒衣の魔導姫ノクス', attr: 'dark', icon: '👑💀', name: '冥府の覇王ハデス・レクス', hp: 150, retreat: 2, skills: [{ name: '魂の吸収', cost: { dark: 2 }, dmg: 50, effect: 'drain_half', desc: '与えたダメの半分回復' }, { name: 'アビス・カタストロフィ', cost: { dark: 3 }, dmg: 115, effect: 'discard_opp_ene_1', desc: '相手エネ1個トラッシュ' }] },
-  { id: 'm_10d4', set: 10, rarity: 'C', category: 'monster', stage: 0, attr: 'dark', icon: '💀🗡️', name: '骸骨の斥候スケルトン', hp: 60, retreat: 1, skills: [{ name: 'ボーンストライク', cost: { dark: 1 }, dmg: 20, effect: 'coin_bonus_10', desc: 'コイン表なら+10ダメ' }] },
   { id: 'm_10d5', set: 10, rarity: 'U', category: 'monster', stage: 1, evolvesFrom: '骸骨の斥候スケルトン', attr: 'dark', icon: '🏇🖤', name: '黒騎士デュラハン', hp: 100, retreat: 2, skills: [{ name: '冥界の斬撃', cost: { dark: 1 }, dmg: 30 }, { name: 'デス・ブリンガー', cost: { dark: 2 }, dmg: 65 }] },
   { id: 'm_10d6', set: 10, rarity: 'RR', category: 'monster', stage: 2, evolvesFrom: '黒騎士デュラハン', attr: 'dark', icon: '😈🌑', name: '冥界の魔将アバドン', hp: 160, retreat: 3, skills: [{ name: 'ダークバリア', cost: { dark: 2 }, dmg: 50, effect: 'shield_20', desc: '次ターン受ける技ダメ-20' }, { name: 'ヘル・ジェノサイド', cost: { dark: 3 }, dmg: 120, effect: 'discard_opp_ene_1', desc: '相手エネ1個トラッシュ' }] },
   { id: 'm_10d7', set: 10, rarity: 'C', category: 'monster', stage: 0, attr: 'dark', icon: '🦊🌑', name: '夜霧の黒狐クロノ', hp: 60, retreat: 0, skills: [{ name: '闇夜の盗み', cost: { dark: 1 }, dmg: 20, effect: 'coin_draw_1', desc: 'コイン表なら山札から1枚引く' }] },
@@ -5763,34 +5918,14 @@ const CARD_DB = [
   { id: 'm_10d11', set: 10, rarity: 'C', category: 'monster', stage: 0, attr: 'dark', icon: '🦇🔊', name: '闇蝙蝠バット', hp: 50, retreat: 0, skills: [{ name: 'ちょうおんぱ', cost: { dark: 1 }, dmg: 20 }] },
   { id: 'm_10d12', set: 10, rarity: 'U', category: 'monster', stage: 0, attr: 'dark', icon: '🧛‍♂️🩸', name: '吸血伯爵ドラキュラ・ノクス', hp: 80, retreat: 1, skills: [{ name: 'ブラッドバイト', cost: { dark: 1 }, dmg: 20, effect: 'drain_half', desc: '与えたダメの半分回復' }, { name: 'ナイト・ドレイン', cost: { dark: 2 }, dmg: 50, effect: 'drain_half', desc: '与えたダメの半分回復' }] },
   { id: 'm_10d13', set: 10, rarity: 'U', category: 'monster', stage: 0, attr: 'dark', icon: '🐈‍⬛✨', name: '黒猫の魔女っ子クロエ', hp: 70, retreat: 0, skills: [{ name: 'シャドウクロー', cost: { dark: 1 }, dmg: 25 }, { name: 'カースド・キャット', cost: { dark: 2 }, dmg: 45, effect: 'coin_poison', desc: 'コイン表なら相手毒' }] },
-  { id: 'm_10d14', set: 10, rarity: 'R', category: 'monster', stage: 0, attr: 'dark', icon: '🗡️🩸', name: '魔剣の狩人ブラッド', hp: 80, retreat: 1, skills: [{ name: 'ブラッドエッジ', cost: { dark: 1 }, dmg: 20, effect: 'equip_bonus_20', desc: '装備中なら+20ダメ' }, { name: 'クリムゾンドレイン', cost: { dark: 2 }, dmg: 50, effect: 'drain_half', desc: '与えたダメの半分回復' }] },
   { id: 'm_10d15', set: 10, rarity: 'R', category: 'monster', stage: 0, attr: 'dark', icon: '💀⚔️', name: '冥界の処刑人グリム', hp: 90, retreat: 2, skills: [{ name: 'リーパーサイズ', cost: { dark: 1 }, dmg: 30 }, { name: 'ソウル・ハーベスト', cost: { dark: 2 }, dmg: 60, effect: 'discard_opp_ene_1', desc: '相手エネ1個トラッシュ' }] },
   { id: 'm_10d16', set: 10, rarity: 'SR', category: 'monster', stage: 0, attr: 'dark', icon: '🐉🖤', name: '深淵の黒竜ディアボロス', hp: 120, retreat: 2, skills: [{ name: 'ダークフレイム', cost: { dark: 2 }, dmg: 50, effect: 'poison', desc: '相手を毒状態にする' }, { name: 'アビス・ブレス', cost: { dark: 3 }, dmg: 95 }] },
-  { id: 'm_10d17', set: 10, rarity: 'SR', category: 'monster', stage: 0, attr: 'dark', icon: '👻⚰️', name: '虚無の死神タナトス', hp: 130, retreat: 2, skills: [{ name: '魂の刈り取り', cost: { dark: 2 }, dmg: 50, effect: 'status_bonus_40', desc: '相手が状態異常なら+40ダメ' }, { name: 'エターナル・デス', cost: { dark: 3 }, dmg: 100 }] },
   { id: 'm_10d18', set: 10, rarity: 'USR', category: 'monster', stage: 0, attr: 'dark', heartLoss: 2, icon: '🐉🌑', name: '創世闇神オメガ・バハムート', hp: 190, retreat: 3, skills: [{ name: '暗黒の波動', cost: { dark: 2 }, dmg: 70, effect: 'discard_opp_ene_1', desc: '相手エネ1個トラッシュ' }, { name: 'アポカリプス・ノヴァ', cost: { dark: 4 }, dmg: 155, effect: 'recoil_20', desc: '自分にも20ダメージ' }] },
 
   // --- 多色2色モンスター（15種） ---
-  { id: 'm_10mc1', set: 10, rarity: 'U', category: 'monster', stage: 0, attr: 'multi', attrs: ['grass', 'water'], icon: '🧚💧', name: '翠水の精霊ウンディーネ・リーフ', hp: 80, retreat: 1, skills: [{ name: '清流の芽吹き', cost: { grass: 1, water: 1 }, dmg: 50, effect: 'heal_20', desc: '自分のHPを20回復' }] },
-  { id: 'm_10mc2', set: 10, rarity: 'R', category: 'monster', stage: 0, attr: 'multi', attrs: ['grass', 'fire'], icon: '🌳🔥', name: '烈火の樹神イグニス・トレント', hp: 90, retreat: 2, skills: [{ name: '燃え盛る蔦', cost: { grass: 1, fire: 1 }, dmg: 50, effect: 'burn', desc: '相手をやけど状態にする' }] },
-  { id: 'm_10mc3', set: 10, rarity: 'R', category: 'monster', stage: 0, attr: 'multi', attrs: ['grass', 'thunder'], icon: '🐅⚡', name: '雷樹の幻獣ライコウ・ヴェルデ', hp: 90, retreat: 1, skills: [{ name: 'スパークリーフ', cost: { grass: 1, thunder: 1 }, dmg: 50, effect: 'snipe_10', desc: '相手ベンチ1体にも10ダメ' }] },
-  { id: 'm_10mc4', set: 10, rarity: 'RR', category: 'monster', stage: 0, attr: 'multi', attrs: ['grass', 'light'], icon: '👼🌿', name: '聖樹の守護天使エルダ・ルミナス', hp: 130, retreat: 2, skills: [{ name: '生命の聖域', cost: { grass: 1, light: 1 }, dmg: 50, effect: 'heal_bench_20', desc: '自分ベンチ全員のHPを20回復' }, { name: 'セイクリッド・フォレスト', cost: { grass: 2, light: 1 }, dmg: 95 }] },
-  { id: 'm_10mc5', set: 10, rarity: 'R', category: 'monster', stage: 0, attr: 'multi', attrs: ['grass', 'dark'], icon: '🥀🌑', name: '腐食の冥樹神ハデス・ソーン', hp: 90, retreat: 2, skills: [{ name: '猛毒の茨', cost: { grass: 1, dark: 1 }, dmg: 50, effect: 'poison', desc: '相手を毒状態にする' }] },
-  { id: 'm_10mc6', set: 10, rarity: 'U', category: 'monster', stage: 0, attr: 'multi', attrs: ['water', 'fire'], icon: '🐉💨', name: '蒸気機関竜スチーム・ドレイク', hp: 80, retreat: 2, skills: [{ name: 'スチームブラスト', cost: { water: 1, fire: 1 }, dmg: 55 }] },
-  { id: 'm_10mc7', set: 10, rarity: 'RR', category: 'monster', stage: 0, attr: 'multi', attrs: ['water', 'thunder'], icon: '🐉🌊', name: '嵐海の雷神龍リヴァイア・ボルト', hp: 130, retreat: 2, skills: [{ name: 'サンダーウェーブ', cost: { water: 1, thunder: 1 }, dmg: 50, effect: 'snipe_10', desc: '相手ベンチ1体にも10ダメ' }, { name: 'テンペスト・メイル', cost: { water: 2, thunder: 1 }, dmg: 95, effect: 'snipe_all_10', desc: '相手ベンチ全員にも10ダメ' }] },
-  { id: 'm_10mc8', set: 10, rarity: 'SR', category: 'monster', stage: 0, attr: 'multi', attrs: ['water', 'light'], icon: '🧜‍♀️🌟', name: '星海の聖女セレスティア・ルナ', hp: 120, retreat: 1, skills: [{ name: '星屑の癒やし', cost: { water: 1, light: 1 }, dmg: 50, effect: 'heal_30_cure', desc: '自分の状態異常回復＆HP30回復' }, { name: 'コズミック・タイド', cost: { water: 2, light: 1 }, dmg: 95 }] },
   { id: 'm_10mc9', set: 10, rarity: 'R', category: 'monster', stage: 0, attr: 'multi', attrs: ['water', 'dark'], icon: '🐉🧊', name: '深淵の氷魔竜コキュートス・ノクス', hp: 90, retreat: 2, skills: [{ name: '氷獄の渦', cost: { water: 1, dark: 1 }, dmg: 50, effect: 'trap', desc: '次ターン相手は逃げられない' }] },
-  { id: 'm_10mc10', set: 10, rarity: 'RR', category: 'monster', stage: 0, attr: 'multi', attrs: ['fire', 'thunder'], icon: '🔨🔥', name: '爆雷の戦神バルカン・トール', hp: 130, retreat: 2, skills: [{ name: 'プラズマフレア', cost: { fire: 1, thunder: 1 }, dmg: 55, effect: 'burn', desc: '相手をやけど状態にする' }, { name: 'クリムゾン・サンダー', cost: { fire: 2, thunder: 1 }, dmg: 100 }] },
-  { id: 'm_10mc11', set: 10, rarity: 'SR', category: 'monster', stage: 0, attr: 'multi', attrs: ['fire', 'light'], icon: '🦅☀️', name: '紅蓮の太陽神鳥ホルス', hp: 120, retreat: 1, skills: [{ name: '太陽の翼', cost: { fire: 1, light: 1 }, dmg: 55, effect: 'draw_1', desc: '山札から1枚引く' }, { name: 'ソーラー・インフェルノ', cost: { fire: 2, light: 1 }, dmg: 100 }] },
-  { id: 'm_10mc12', set: 10, rarity: 'SR', category: 'monster', stage: 0, attr: 'multi', attrs: ['fire', 'dark'], icon: '😈🔥', name: '煉獄の魔王イフリート・ディアボロス', hp: 130, retreat: 3, skills: [{ name: '地獄の業火', cost: { fire: 1, dark: 1 }, dmg: 55, effect: 'burn', desc: '相手をやけど状態にする' }, { name: 'カオス・ヘルファイア', cost: { fire: 2, dark: 1 }, dmg: 105, effect: 'discard_opp_ene_1', desc: '相手エネ1個トラッシュ' }] },
-  { id: 'm_10mc13', set: 10, rarity: 'RR', category: 'monster', stage: 0, attr: 'multi', attrs: ['thunder', 'light'], icon: '⚔️⚡', name: '天雷の聖騎士ミカエル・ボルト', hp: 130, retreat: 1, skills: [{ name: 'ライトニングヒール', cost: { thunder: 1, light: 1 }, dmg: 50, effect: 'heal_30', desc: '自分のHPを30回復' }, { name: 'ジャッジメント・ボルト', cost: { thunder: 2, light: 1 }, dmg: 95 }] },
-  { id: 'm_10mc14', set: 10, rarity: 'R', category: 'monster', stage: 0, attr: 'multi', attrs: ['thunder', 'dark'], icon: '🐉⚡', name: '紫電の冥府竜インドラ・ノクス', hp: 90, retreat: 1, skills: [{ name: 'ダークスパーク', cost: { thunder: 1, dark: 1 }, dmg: 50, effect: 'coin_paralyze', desc: 'コイン表なら相手マヒ' }] },
-  { id: 'm_10mc15', set: 10, rarity: 'SR', category: 'monster', stage: 0, attr: 'multi', attrs: ['light', 'dark'], icon: '👼🌓', name: '黄昏の創世天使ルシフェル', hp: 120, retreat: 1, skills: [{ name: 'トワイライト・ドロー', cost: { light: 1, dark: 1 }, dmg: 50, effect: 'draw_1', desc: '山札から1枚引く' }, { name: 'エクリプス・レクイエム', cost: { light: 2, dark: 1 }, dmg: 100, effect: 'drain_half', desc: '与えたダメの半分回復' }] },
 
   // --- 多色3色「万象・天元三極竜」USRモンスター（6種） ---
-  { id: 'm_10mc16', set: 10, rarity: 'USR', category: 'monster', stage: 0, attr: 'multi', attrs: ['grass', 'water', 'light'], heartLoss: 2, icon: '🐲🌿', name: '万象三極竜ガイア・オケアノス', hp: 190, retreat: 2, skills: [{ name: '生命の聖泉', cost: { grass: 1, water: 1, light: 1 }, dmg: 110, effect: 'heal_all_20', desc: '味方全員のHPを20回復' }, { name: 'オリジン・サンクチュアリ', cost: { any: 4 }, dmg: 150, effect: 'shield_30', desc: '次ターン受ける技ダメ-30' }] },
-  { id: 'm_10mc17', set: 10, rarity: 'USR', category: 'monster', stage: 0, attr: 'multi', attrs: ['fire', 'thunder', 'dark'], heartLoss: 2, icon: '🐲🔥', name: '万象三極竜イグニス・インドラ', hp: 200, retreat: 3, skills: [{ name: '煉獄雷鳴波', cost: { fire: 1, thunder: 1, dark: 1 }, dmg: 115, effect: 'burn', desc: '相手をやけど状態にする' }, { name: 'カオス・アポカリプス', cost: { any: 4 }, dmg: 160, effect: 'discard_opp_ene_1', desc: '相手エネ1個トラッシュ' }] },
-  { id: 'm_10mc18', set: 10, rarity: 'USR', category: 'monster', stage: 0, attr: 'multi', attrs: ['fire', 'light', 'grass'], heartLoss: 2, icon: '🐲☀️', name: '万象三極竜ソル・セラフィム', hp: 190, retreat: 2, skills: [{ name: '創世の陽炎', cost: { fire: 1, light: 1, grass: 1 }, dmg: 110, effect: 'heal_bench_20', desc: '自分ベンチ全員のHPを20回復' }, { name: 'ソーラー・ユグドラシル', cost: { any: 4 }, dmg: 155, effect: 'heal_30', desc: '自分のHPを30回復' }] },
-  { id: 'm_10mc19', set: 10, rarity: 'USR', category: 'monster', stage: 0, attr: 'multi', attrs: ['water', 'thunder', 'dark'], heartLoss: 2, icon: '🐲🌊', name: '万象三極竜アビス・テンペスト', hp: 190, retreat: 2, skills: [{ name: '深淵の嵐撃', cost: { water: 1, thunder: 1, dark: 1 }, dmg: 110, effect: 'snipe_all_10', desc: '相手ベンチ全員にも10ダメ' }, { name: 'メイルシュトローム・ゼロ', cost: { any: 4 }, dmg: 155, effect: 'discard_opp_ene_1', desc: '相手エネ1個トラッシュ' }] },
   { id: 'm_10mc20', set: 10, rarity: 'USR', category: 'monster', stage: 0, attr: 'multi', attrs: ['light', 'dark', 'thunder'], heartLoss: 2, icon: '🐲⚡', name: '天元三極竜クロノス・ルミナス', hp: 190, retreat: 2, skills: [{ name: '時空の雷光', cost: { light: 1, dark: 1, thunder: 1 }, dmg: 110, effect: 'draw_2', desc: '山札から2枚引く' }, { name: 'エクリプス・ジャッジメント', cost: { any: 4 }, dmg: 155, effect: 'drain_half', desc: '与えたダメの半分回復' }] },
   { id: 'm_10mc21', set: 10, rarity: 'USR', category: 'monster', stage: 0, attr: 'multi', attrs: ['grass', 'fire', 'dark'], heartLoss: 2, icon: '🐲🌋', name: '天元三極竜ヴェノム・ボルケーノ', hp: 190, retreat: 3, skills: [{ name: '腐食の業火', cost: { grass: 1, fire: 1, dark: 1 }, dmg: 110, effect: 'status_poison_burn', desc: '相手を毒＆やけどにする' }, { name: 'カタストロフィ・ヴェノム', cost: { any: 4 }, dmg: 155, effect: 'discard_opp_ene_1', desc: '相手エネ1個トラッシュ' }] },
 
@@ -5800,10 +5935,6 @@ const CARD_DB = [
   { id: 'i_10_3', set: 10, rarity: 'RR', category: 'item', subType: 'normal', icon: '🧲⚡', name: 'エナジー・シーフ', effect: 'steal_energy', desc: '相手の場のモンスターについている好きなエネルギー1枚を奪い、自分のモンスターにつける。' },
   { id: 'i_10_4', set: 10, rarity: 'R', category: 'item', subType: 'normal', icon: '🥁🔥', name: '覇王の戦陣鼓舞', effect: 'war_cry_30', desc: 'このターン、自分のモンスターの技ダメージ+30、次のターン受けるダメージ-30。' },
   { id: 'i_10_5', set: 10, rarity: 'U', category: 'item', subType: 'normal', icon: '🧪👑', name: '創世の霊薬', effect: 'heal_50_cure', desc: '自分のモンスター1体のHPを50回復し、状態異常もすべて回復する。' },
-  { id: 'i_10_6', set: 10, rarity: 'U', category: 'item', subType: 'normal', icon: '📜📖', name: '万象の古文書', effect: 'draw_2', desc: '自分の山札からカードを2枚引く。' },
-  { id: 'i_10_7', set: 10, rarity: 'R', category: 'item', subType: 'normal', icon: '📯🌿', name: '創世の呼び笛', effect: 'search_basic', desc: '山札から「たねモンスター」1枚を手札に加える。' },
-  { id: 'i_10_8', set: 10, rarity: 'R', category: 'item', subType: 'normal', icon: '💎✨', name: '進化の秘石', effect: 'evolve_from_deck', desc: '山札から「進化モンスター」1枚を選び、場の進化元に重ねて直接進化させる。' },
-  { id: 'i_10_9', set: 10, rarity: 'RR', category: 'item', subType: 'normal', icon: '🔋⚡', name: '天元エネルギー生成器', effect: 'search_ene_2', desc: '山札から「エネルギー」を2枚まで手札に加える。' },
 
   // --- 装備アイテム（6種） ---
   { id: 'eq_10_1', set: 10, rarity: 'R', category: 'item', subType: 'equip', equipType: 'thorns_20', effect: 'thorns_20', icon: '🦔🛡️', name: '【装備】反撃のトゲ鎧', desc: '【装備】技を受けた際、攻撃したモンスターに20ダメージ。(1体1枚まで)' },
@@ -5818,8 +5949,181 @@ const CARD_DB = [
   { id: 's_10_2', set: 10, rarity: 'SR', category: 'special', subType: 'normal', icon: '⏳🔄', name: '運命反転の砂時計', effect: 'swap_decks', desc: '【SP】お互いの山札を入れ替える。' },
   { id: 's_10_3', set: 10, rarity: 'RR', category: 'special', subType: 'normal', icon: '🌌🃏', name: '禁断の異界召喚', effect: 'draw_opp_deck_3', desc: '【SP】相手の山札の上から3枚を引き、自分の手札に加える。' },
   { id: 's_10_4', set: 10, rarity: 'R', category: 'special', subType: 'energy', energyType: 'rainbow', icon: '💎🌈', name: '万象のプリズム結晶', effect: 'rainbow', desc: '【SP】モンスターにつける。全属性どのエネルギー1個分としても働く。' },
-  { id: 's_10_5', set: 10, rarity: 'RR', category: 'special', subType: 'normal', icon: '🪄✨', name: '天元召喚の儀', effect: 'summon_bench_from_deck', desc: '【SP】山札から「たねモンスター」1枚を選び、直接自分のベンチに出す。' },
-  { id: 's_10_6', set: 10, rarity: 'USR', category: 'special', subType: 'normal', icon: '🌠👑', name: '創世の奇跡', effect: 'star_miracle', desc: '【SP】味方全員のHP50回復＆状態異常をすべて回復し、山札から2枚引く。' }
+  { id: 's_10_6', set: 10, rarity: 'USR', category: 'special', subType: 'normal', icon: '🌠👑', name: '創世の奇跡', effect: 'star_miracle', desc: '【SP】味方全員のHP50回復＆状態異常をすべて回復し、山札から2枚引く。' },
+
+  // ================= 第11弾『星界の終焉と新創世』全150種 =================
+
+  // --- 草属性（18種） ---
+  { id: 'm_11g1', set: 11, rarity: 'C', category: 'monster', stage: 0, attr: 'grass', icon: '🌱✨', name: '星芽の精霊スプライト', hp: 60, retreat: 1, skills: [{ name: 'スターシード', cost: { grass: 1 }, dmg: 20 }] },
+  { id: 'm_11g2', set: 11, rarity: 'U', category: 'monster', stage: 1, attr: 'grass', evolvesFrom: '星芽の精霊スプライト', icon: '🌿🦄', name: '翠星の若鹿アストラディア', hp: 100, retreat: 1, skills: [{ name: '星緑の息吹', cost: { grass: 1 }, dmg: 20, effect: 'heal_20', desc: '自分のHPを20回復' }, { name: 'ブライトリーフ', cost: { grass: 2 }, dmg: 55 }] },
+  { id: 'm_11g3', set: 11, rarity: 'RR', category: 'monster', stage: 2, attr: 'grass', evolvesFrom: '翠星の若鹿アストラディア', icon: '🌲👑', name: '星樹帝アストラル・セコイア', hp: 160, retreat: 2, skills: [{ name: '新緑の聖域', cost: { grass: 2 }, dmg: 55, effect: 'heal_bench_20', desc: '自分ベンチ全員のHPを20回復' }, { name: 'セレスチャル・フォレスト', cost: { grass: 3 }, dmg: 125, effect: 'shield_20', desc: '次ターン受ける技ダメ-20' }] },
+  { id: 'm_11g4', set: 11, rarity: 'C', category: 'monster', stage: 0, attr: 'grass', icon: '🍄🌌', name: '星屑キノコ・ミコ', hp: 50, retreat: 1, skills: [{ name: '夜霧の胞子', cost: { grass: 1 }, dmg: 10, effect: 'poison', desc: '相手を毒状態にする' }] },
+  { id: 'm_11g5', set: 11, rarity: 'U', category: 'monster', stage: 1, attr: 'grass', evolvesFrom: '星屑キノコ・ミコ', icon: '🌺🌙', name: '月影の妖花ナイトブルーム', hp: 90, retreat: 2, skills: [{ name: '月毒の花粉', cost: { grass: 1 }, dmg: 20, effect: 'poison', desc: '相手を毒状態にする' }, { name: 'ルナ・ドレイン', cost: { grass: 2 }, dmg: 50, effect: 'drain_half', desc: '与えたダメの半分回復' }] },
+  { id: 'm_11g6', set: 11, rarity: 'RR', category: 'monster', stage: 2, attr: 'grass', evolvesFrom: '月影の妖花ナイトブルーム', icon: '🥀👑', name: '終焉の星花モルフォ・フローラ', hp: 150, retreat: 2, skills: [{ name: '惑わしの蔦', cost: { grass: 2 }, dmg: 50, effect: 'trap', desc: '次ターン相手は逃げられない' }, { name: 'エクリプス・ペタル', cost: { grass: 3 }, dmg: 115, effect: 'status_bonus_40', desc: '相手が状態異常なら+40ダメ' }] },
+  { id: 'm_11g7', set: 11, rarity: 'C', category: 'monster', stage: 0, attr: 'grass', icon: '🦗🍃', name: '風切りバッタ・ゼファー', hp: 60, retreat: 0, skills: [{ name: 'リーフグライド', cost: { grass: 1 }, dmg: 20, effect: 'coin_shield_20', desc: 'コイン表なら次ターン受けるダメ-20' }] },
+  { id: 'm_11g8', set: 11, rarity: 'R', category: 'monster', stage: 1, attr: 'grass', evolvesFrom: '風切りバッタ・ゼファー', icon: '🦗⚔️', name: '烈風の翠剣士カマキリマル', hp: 90, retreat: 0, skills: [{ name: '双葉斬', cost: { grass: 1 }, dmg: 30 }, { name: '疾風星断', cost: { grass: 2 }, dmg: 60, effect: 'draw_1', desc: '山札から1枚引く' }] },
+  { id: 'm_11g9', set: 11, rarity: 'C', category: 'monster', stage: 0, attr: 'grass', icon: '🦔🌿', name: '棘森の針鼠ハリム', hp: 70, retreat: 2, skills: [{ name: 'とげまるまり', cost: { grass: 1 }, dmg: 10, effect: 'shield_20', desc: '次ターン受ける技ダメ-20' }] },
+  { id: 'm_11g10', set: 11, rarity: 'R', category: 'monster', stage: 1, attr: 'grass', evolvesFrom: '棘森の針鼠ハリム', icon: '🦔🛡️', name: '翠岩の護獣ソーンガード', hp: 110, retreat: 3, skills: [{ name: 'スパイクラム', cost: { grass: 1 }, dmg: 30 }, { name: 'ガイア・キャッスル', cost: { grass: 2 }, dmg: 70, effect: 'shield_30', desc: '次ターン受ける技ダメ-30' }] },
+  { id: 'm_11g11', set: 11, rarity: 'C', category: 'monster', stage: 0, attr: 'grass', icon: '🪺🌱', name: '星巣の小鳥ピピリーフ', hp: 50, retreat: 1, skills: [{ name: '種まきソング', cost: { grass: 1 }, dmg: 10, effect: 'coin_draw_1', desc: 'コイン表なら山札から1枚引く' }] },
+  { id: 'm_11g12', set: 11, rarity: 'U', category: 'monster', stage: 0, attr: 'grass', icon: '🦋🌿', name: '翡翠翅の蝶ファルファ', hp: 70, retreat: 1, skills: [{ name: 'グリーンミスト', cost: { grass: 1 }, dmg: 15, effect: 'heal_15', desc: '自分のHPを15回復' }, { name: 'ウインドターン', cost: { grass: 2 }, dmg: 45 }] },
+  { id: 'm_11g13', set: 11, rarity: 'U', category: 'monster', stage: 0, attr: 'grass', icon: '🐌🍀', name: '四葉の殻貝ラッキーシェル', hp: 70, retreat: 2, skills: [{ name: 'しあわせの露', cost: { grass: 1 }, dmg: 10, effect: 'heal_all_10', desc: '味方全員のHPを10回復' }, { name: 'シェルアタック', cost: { grass: 2 }, dmg: 40 }] },
+  { id: 'm_11g14', set: 11, rarity: 'R', category: 'monster', stage: 0, attr: 'grass', icon: '🏹🌿', name: '星森の弓手シルフィア', hp: 80, retreat: 1, skills: [{ name: '流星リーフ', cost: { grass: 1 }, dmg: 20, effect: 'snipe_10', desc: '相手ベンチ1体にも10ダメ' }, { name: 'トレジャーアロー', cost: { grass: 2 }, dmg: 55, effect: 'equip_bonus_20', desc: '装備中なら+20ダメ' }] },
+  { id: 'm_11g15', set: 11, rarity: 'R', category: 'monster', stage: 0, attr: 'grass', icon: '⚔️🍀', name: '新創の緑騎士エメラルド・ゼクス', hp: 90, retreat: 1, skills: [{ name: 'ブリーズスラッシュ', cost: { grass: 1 }, dmg: 30 }, { name: 'ヒーリングソード', cost: { grass: 2 }, dmg: 60, effect: 'cure_self', desc: '自分の状態異常を回復' }] },
+  { id: 'm_11g16', set: 11, rarity: 'SR', category: 'monster', stage: 0, attr: 'grass', icon: '🐉🌿', name: '星脈竜アルカディア・リーフ', hp: 120, retreat: 1, skills: [{ name: 'スターライン', cost: { grass: 2 }, dmg: 50, effect: 'draw_1', desc: '山札から1枚引く' }, { name: 'ヴァーダント・ストーム', cost: { grass: 3 }, dmg: 95, effect: 'heal_20', desc: '自分のHPを20回復' }] },
+  { id: 'm_11g17', set: 11, rarity: 'SR', category: 'monster', stage: 0, attr: 'grass', icon: '🦌🌌', name: '大星林の守護神オベロン', hp: 130, retreat: 2, skills: [{ name: '森羅の守り', cost: { grass: 2 }, dmg: 45, effect: 'shield_30', desc: '次ターン受ける技ダメ-30' }, { name: 'フォレスト・ディメンション', cost: { grass: 3 }, dmg: 100, effect: 'snipe_10', desc: '相手ベンチ1体にも10ダメ' }] },
+  { id: 'm_11g18', set: 11, rarity: 'USR', category: 'monster', stage: 0, attr: 'grass', heartLoss: 2, icon: '🌳🌠', name: '新創樹神ジェネシス・セフィロト', hp: 190, retreat: 3, skills: [{ name: '生命の星座', cost: { grass: 2 }, dmg: 65, effect: 'heal_all_20', desc: '味方全員のHPを20回復' }, { name: 'エデンの終焉花', cost: { grass: 4 }, dmg: 155, effect: 'heal_40', desc: '自分のHPを40回復' }] },
+
+  // --- 水属性（18種） ---
+  { id: 'm_11w1', set: 11, rarity: 'C', category: 'monster', stage: 0, attr: 'water', icon: '💧✨', name: '雫の星子シズクン', hp: 60, retreat: 1, skills: [{ name: 'アクアドロップ', cost: { water: 1 }, dmg: 20 }] },
+  { id: 'm_11w2', set: 11, rarity: 'U', category: 'monster', stage: 1, attr: 'water', evolvesFrom: '雫の星子シズクン', icon: '🐟🌊', name: '蒼星魚アクア・メテオ', hp: 100, retreat: 1, skills: [{ name: '星河のうねり', cost: { water: 1 }, dmg: 20, effect: 'draw_1', desc: '山札から1枚引く' }, { name: 'コーラルカッター', cost: { water: 2 }, dmg: 55 }] },
+  { id: 'm_11w3', set: 11, rarity: 'RR', category: 'monster', stage: 2, attr: 'water', evolvesFrom: '蒼星魚アクア・メテオ', icon: '🐋🌌', name: '星海鯨アストラル・ケートス', hp: 160, retreat: 3, skills: [{ name: '深淵の重力渦', cost: { water: 2 }, dmg: 50, effect: 'trap', desc: '次ターン相手は逃げられない' }, { name: 'コズミック・ツナミ', cost: { water: 3 }, dmg: 120, effect: 'snipe_all_10', desc: '相手ベンチ全員にも10ダメ' }] },
+  { id: 'm_11w4', set: 11, rarity: 'C', category: 'monster', stage: 0, attr: 'water', icon: '❄️🦭', name: '流氷アザラシ・フリーズ', hp: 60, retreat: 1, skills: [{ name: 'フロストタッチ', cost: { water: 1 }, dmg: 20, effect: 'coin_bonus_10', desc: 'コイン表なら+10ダメ' }] },
+  { id: 'm_11w5', set: 11, rarity: 'U', category: 'monster', stage: 1, attr: 'water', evolvesFrom: '流氷アザラシ・フリーズ', icon: '🧊🐻', name: '星氷の白熊グレイシア', hp: 100, retreat: 2, skills: [{ name: '氷柱つぶて', cost: { water: 1 }, dmg: 20, effect: 'coin_paralyze', desc: 'コイン表なら相手マヒ' }, { name: 'アブソリュートネイル', cost: { water: 2 }, dmg: 55 }] },
+  { id: 'm_11w6', set: 11, rarity: 'RR', category: 'monster', stage: 2, attr: 'water', evolvesFrom: '星氷の白熊グレイシア', icon: '🐉❄️', name: '極星氷竜ゼロ・コキュートス', hp: 150, retreat: 2, skills: [{ name: '銀世界の息吹', cost: { water: 2 }, dmg: 50, effect: 'coin_paralyze', desc: 'コイン表なら相手マヒ' }, { name: 'エターナル・ブリザード', cost: { water: 3 }, dmg: 120, effect: 'discard_opp_ene_1', desc: '相手エネ1個トラッシュ' }] },
+  { id: 'm_11w7', set: 11, rarity: 'C', category: 'monster', stage: 0, attr: 'water', icon: '🪼💧', name: '星光クラゲ・ルミージェリー', hp: 50, retreat: 1, skills: [{ name: 'ゆらぎのしびれ', cost: { water: 1 }, dmg: 10, effect: 'coin_paralyze', desc: 'コイン表なら相手マヒ' }] },
+  { id: 'm_11w8', set: 11, rarity: 'R', category: 'monster', stage: 1, attr: 'water', evolvesFrom: '星光クラゲ・ルミージェリー', icon: '🪼🌌', name: '銀河海月ネビュラ・ジェリー', hp: 90, retreat: 1, skills: [{ name: 'ミストヴェール', cost: { water: 1 }, dmg: 25, effect: 'heal_20', desc: '自分のHPを20回復' }, { name: 'アビスパルス', cost: { water: 2 }, dmg: 60, effect: 'snipe_10', desc: '相手ベンチ1体にも10ダメ' }] },
+  { id: 'm_11w9', set: 11, rarity: 'C', category: 'monster', stage: 0, attr: 'water', icon: '🦀🌊', name: '珊瑚ヤドカリ・シェルボ', hp: 70, retreat: 2, skills: [{ name: 'あわバリア', cost: { water: 1 }, dmg: 10, effect: 'shield_20', desc: '次ターン受ける技ダメ-20' }] },
+  { id: 'm_11w10', set: 11, rarity: 'R', category: 'monster', stage: 1, attr: 'water', evolvesFrom: '珊瑚ヤドカリ・シェルボ', icon: '🦞💎', name: '蒼晶甲殻クリスタルクラブ', hp: 110, retreat: 2, skills: [{ name: 'ハイドロクランプ', cost: { water: 1 }, dmg: 30 }, { name: 'ミラーシェルフリーズ', cost: { water: 2 }, dmg: 65, effect: 'shield_30', desc: '次ターン受ける技ダメ-30' }] },
+  { id: 'm_11w11', set: 11, rarity: 'C', category: 'monster', stage: 0, attr: 'water', icon: '🦦💧', name: '湧水のカワウソ・ミズハ', hp: 60, retreat: 0, skills: [{ name: 'すいすいドリフト', cost: { water: 1 }, dmg: 20, effect: 'coin_draw_1', desc: 'コイン表なら山札から1枚引く' }] },
+  { id: 'm_11w12', set: 11, rarity: 'U', category: 'monster', stage: 0, attr: 'water', icon: '🐬✨', name: '流星イルカ・ステラドルフィン', hp: 70, retreat: 1, skills: [{ name: 'スターウェーブ', cost: { water: 1 }, dmg: 20, effect: 'draw_1', desc: '山札から1枚引く' }, { name: 'ソナーアタック', cost: { water: 2 }, dmg: 45 }] },
+  { id: 'm_11w13', set: 11, rarity: 'U', category: 'monster', stage: 0, attr: 'water', icon: '🐢🧊', name: '凍星の海亀アイストータス', hp: 80, retreat: 2, skills: [{ name: '冷気甲羅', cost: { water: 1 }, dmg: 15, effect: 'shield_20', desc: '次ターン受ける技ダメ-20' }, { name: 'アイスプレス', cost: { water: 2 }, dmg: 45 }] },
+  { id: 'm_11w14', set: 11, rarity: 'R', category: 'monster', stage: 0, attr: 'water', icon: '🧜‍♀️🌌', name: '星潮の歌姫ローレライ', hp: 80, retreat: 1, skills: [{ name: '深海の調べ', cost: { water: 1 }, dmg: 20, effect: 'heal_bench_15', desc: '自分ベンチ全員のHPを15回復' }, { name: 'タイダルソング', cost: { water: 2 }, dmg: 55, effect: 'draw_1', desc: '山札から1枚引く' }] },
+  { id: 'm_11w15', set: 11, rarity: 'R', category: 'monster', stage: 0, attr: 'water', icon: '⚔️🌊', name: '蒼穹の剣魚ソードフィッシュ', hp: 90, retreat: 1, skills: [{ name: 'アクアピアース', cost: { water: 1 }, dmg: 30 }, { name: 'メテオトライデント', cost: { water: 2 }, dmg: 60, effect: 'snipe_10', desc: '相手ベンチ1体にも10ダメ' }] },
+  { id: 'm_11w16', set: 11, rarity: 'SR', category: 'monster', stage: 0, attr: 'water', icon: '🐉💧', name: '星河の水神竜ミズチ・アストラ', hp: 120, retreat: 1, skills: [{ name: 'アクア・ホログラム', cost: { water: 2 }, dmg: 50, effect: 'draw_1', desc: '山札から1枚引く' }, { name: 'ギャラクシー・フラッド', cost: { water: 3 }, dmg: 95, effect: 'snipe_all_10', desc: '相手ベンチ全員にも10ダメ' }] },
+  { id: 'm_11w17', set: 11, rarity: 'SR', category: 'monster', stage: 0, attr: 'water', icon: '👑🌊', name: '氷海帝ポセイドン・ノヴァ', hp: 130, retreat: 3, skills: [{ name: 'フリーズウォール', cost: { water: 2 }, dmg: 45, effect: 'shield_30', desc: '次ターン受ける技ダメ-30' }, { name: 'メイルシュトロームΩ', cost: { water: 3 }, dmg: 105, effect: 'discard_opp_ene_1', desc: '相手エネ1個トラッシュ' }] },
+  { id: 'm_11w18', set: 11, rarity: 'USR', category: 'monster', stage: 0, attr: 'water', heartLoss: 2, icon: '🌊🌠', name: '新創海神レヴィア・エタニティ', hp: 190, retreat: 2, skills: [{ name: '天河の激流', cost: { water: 2 }, dmg: 65, effect: 'snipe_all_15', desc: '相手ベンチ全員にも15ダメ' }, { name: 'ジェネシス・アビス', cost: { water: 4 }, dmg: 155, effect: 'discard_opp_ene_1', desc: '相手エネ1個トラッシュ' }] },
+
+  // --- 炎属性（18種） ---
+  { id: 'm_11f1', set: 11, rarity: 'C', category: 'monster', stage: 0, attr: 'fire', icon: '🔥✨', name: '星火の種ポポフレイム', hp: 60, retreat: 1, skills: [{ name: 'スタースパーク', cost: { fire: 1 }, dmg: 25 }] },
+  { id: 'm_11f2', set: 11, rarity: 'U', category: 'monster', stage: 1, attr: 'fire', evolvesFrom: '星火の種ポポフレイム', icon: '🦊🔥', name: '流星狐フレイム・テール', hp: 90, retreat: 1, skills: [{ name: '陽炎ステップ', cost: { fire: 1 }, dmg: 25, effect: 'coin_burn', desc: 'コイン表なら相手やけど' }, { name: 'ブレイズダッシュ', cost: { fire: 2 }, dmg: 60 }] },
+  { id: 'm_11f3', set: 11, rarity: 'RR', category: 'monster', stage: 2, attr: 'fire', evolvesFrom: '流星狐フレイム・テール', icon: '🦅🔥', name: '恒星不死鳥ノヴァ・フェニックス', hp: 150, retreat: 1, skills: [{ name: '太陽フレア', cost: { fire: 2 }, dmg: 55, effect: 'burn', desc: '相手をやけど状態にする' }, { name: 'プロミネンス・リバース', cost: { fire: 3 }, dmg: 125, effect: 'heal_30', desc: '自分のHPを30回復' }] },
+  { id: 'm_11f4', set: 11, rarity: 'C', category: 'monster', stage: 0, attr: 'fire', icon: '🦎🔥', name: '溶岩ヤモリ・マグマリン', hp: 60, retreat: 1, skills: [{ name: 'ひのこペースト', cost: { fire: 1 }, dmg: 15, effect: 'coin_burn', desc: 'コイン表なら相手やけど' }] },
+  { id: 'm_11f5', set: 11, rarity: 'U', category: 'monster', stage: 1, attr: 'fire', evolvesFrom: '溶岩ヤモリ・マグマリン', icon: '🦖🌋', name: '灼星竜サラマン・フレア', hp: 100, retreat: 2, skills: [{ name: 'ヒートプレス', cost: { fire: 1 }, dmg: 30 }, { name: 'メテオテール', cost: { fire: 2 }, dmg: 65, effect: 'recoil_10', desc: '自分にも10ダメ' }] },
+  { id: 'm_11f6', set: 11, rarity: 'RR', category: 'monster', stage: 2, attr: 'fire', evolvesFrom: '灼星竜サラマン・フレア', icon: '🐲🌋', name: '爆星皇竜ソル・ドラグーン', hp: 160, retreat: 3, skills: [{ name: 'マグマハウリング', cost: { fire: 2 }, dmg: 55, effect: 'burn', desc: '相手をやけど状態にする' }, { name: 'スーパーノヴァ・バースト', cost: { fire: 3 }, dmg: 140, effect: 'discard_self_ene_1', desc: '自分のエネ1個トラッシュ' }] },
+  { id: 'm_11f7', set: 11, rarity: 'C', category: 'monster', stage: 0, attr: 'fire', icon: '🕯️✨', name: '星灯りの小鬼ウィスプン', hp: 50, retreat: 1, skills: [{ name: 'ゆらめく焔', cost: { fire: 1 }, dmg: 15, effect: 'burn', desc: '相手をやけど状態にする' }] },
+  { id: 'm_11f8', set: 11, rarity: 'R', category: 'monster', stage: 1, attr: 'fire', evolvesFrom: '星灯りの小鬼ウィスプン', icon: '🏮🔥', name: '紅灯の魔導師ランタン・ノクス', hp: 90, retreat: 1, skills: [{ name: 'ソウルキャンドル', cost: { fire: 1 }, dmg: 25, effect: 'draw_1', desc: '山札から1枚引く' }, { name: 'クリムゾンフレア', cost: { fire: 2 }, dmg: 60, effect: 'status_bonus_30', desc: '相手が状態異常なら+30ダメ' }] },
+  { id: 'm_11f9', set: 11, rarity: 'C', category: 'monster', stage: 0, attr: 'fire', icon: '🐗🔥', name: '火の粉ウリ坊・バーンボア', hp: 70, retreat: 2, skills: [{ name: 'あつい突進', cost: { fire: 1 }, dmg: 25, effect: 'coin_tail_recoil_20', desc: 'コイン裏なら自分にも20ダメ' }] },
+  { id: 'm_11f10', set: 11, rarity: 'R', category: 'monster', stage: 1, attr: 'fire', evolvesFrom: '火の粉ウリ坊・バーンボア', icon: '🐂🌋', name: '炎角の戦牛タウロス・イグニス', hp: 110, retreat: 3, skills: [{ name: 'ブレイズホーン', cost: { fire: 1 }, dmg: 35 }, { name: 'コロナチャージ', cost: { fire: 2 }, dmg: 75, effect: 'recoil_20', desc: '自分にも20ダメ' }] },
+  { id: 'm_11f11', set: 11, rarity: 'C', category: 'monster', stage: 0, attr: 'fire', icon: '💣🔥', name: '星火ボム・コメット', hp: 50, retreat: 1, skills: [{ name: 'ミニバング', cost: { fire: 1 }, dmg: 20, effect: 'coin_bonus_15', desc: 'コイン表なら+15ダメ' }] },
+  { id: 'm_11f12', set: 11, rarity: 'U', category: 'monster', stage: 0, attr: 'fire', icon: '🐕🔥', name: '陽炎犬シリウス・パップ', hp: 70, retreat: 1, skills: [{ name: 'ほのおのキバ', cost: { fire: 1 }, dmg: 25 }, { name: 'フレアハウル', cost: { fire: 2 }, dmg: 45, effect: 'coin_burn', desc: 'コイン表なら相手やけど' }] },
+  { id: 'm_11f13', set: 11, rarity: 'U', category: 'monster', stage: 0, attr: 'fire', icon: '🦂🔥', name: '砂漠の炎蠍スコーピオ・ソル', hp: 70, retreat: 1, skills: [{ name: 'ヒートニードル', cost: { fire: 1 }, dmg: 20, effect: 'burn', desc: '相手をやけど状態にする' }, { name: 'テイルブレイク', cost: { fire: 2 }, dmg: 45 }] },
+  { id: 'm_11f14', set: 11, rarity: 'R', category: 'monster', stage: 0, attr: 'fire', icon: '⚒️🔥', name: '星鍛冶の巨匠ヘパイストス', hp: 90, retreat: 2, skills: [{ name: '炉心の再燃', cost: { fire: 1 }, dmg: 20, effect: 'recover_ene_f_1', desc: 'トラッシュの炎エネ1枚を自分につける' }, { name: 'スターフォージ', cost: { fire: 2 }, dmg: 60, effect: 'equip_bonus_30', desc: '装備中なら+30ダメ' }] },
+  { id: 'm_11f15', set: 11, rarity: 'R', category: 'monster', stage: 0, attr: 'fire', icon: '⚔️☀️', name: '紅蓮星騎士ブレイズ・アルタイル', hp: 90, retreat: 1, skills: [{ name: 'ソーラーエッジ', cost: { fire: 1 }, dmg: 30 }, { name: 'メテオスラッシュ', cost: { fire: 2 }, dmg: 65, effect: 'discard_self_ene_1', desc: '自分のエネ1個トラッシュ' }] },
+  { id: 'm_11f16', set: 11, rarity: 'SR', category: 'monster', stage: 0, attr: 'fire', icon: '🦁🔥', name: '恒星獅子王レグルス・フレア', hp: 120, retreat: 2, skills: [{ name: 'ロイヤルロア', cost: { fire: 2 }, dmg: 50, effect: 'burn', desc: '相手をやけど状態にする' }, { name: '太陽王の咆哮', cost: { fire: 3 }, dmg: 105, effect: 'recoil_10', desc: '自分にも10ダメ' }] },
+  { id: 'm_11f17', set: 11, rarity: 'SR', category: 'monster', stage: 0, attr: 'fire', icon: '🌋😈', name: '赤星の魔神アレス・インフェルノ', hp: 130, retreat: 3, skills: [{ name: 'バーニング・カオス', cost: { fire: 2 }, dmg: 55, effect: 'gamble_coin_10', desc: 'コイン表ならさらに+10ダメ' }, { name: '終末星爆', cost: { fire: 3 }, dmg: 120, effect: 'self_destruct_50', desc: '自分にも50ダメ' }] },
+  { id: 'm_11f18', set: 11, rarity: 'USR', category: 'monster', stage: 0, attr: 'fire', heartLoss: 2, icon: '☀️🌠', name: '新創炎神プロメテウス・ノヴァ', hp: 200, retreat: 3, skills: [{ name: '恒星創生の炎', cost: { fire: 2 }, dmg: 70, effect: 'burn', desc: '相手をやけど状態にする' }, { name: 'ビッグバン・コロナ', cost: { fire: 4 }, dmg: 170, effect: 'discard_self_ene_2', desc: '自分のエネ2個トラッシュ' }] },
+
+  // --- 雷属性（18種） ---
+  { id: 'm_11t1', set: 11, rarity: 'C', category: 'monster', stage: 0, attr: 'thunder', icon: '⚡✨', name: '星電リス・ボルトン', hp: 60, retreat: 0, skills: [{ name: 'でんきダッシュ', cost: { thunder: 1 }, dmg: 20 }] },
+  { id: 'm_11t2', set: 11, rarity: 'U', category: 'monster', stage: 1, attr: 'thunder', evolvesFrom: '星電リス・ボルトン', icon: '⚡🐺', name: '雷星狼ライトニング・ハウンド', hp: 90, retreat: 0, skills: [{ name: 'スパークファング', cost: { thunder: 1 }, dmg: 20, effect: 'coin_paralyze', desc: 'コイン表なら相手マヒ' }, { name: 'ボルトラン', cost: { thunder: 2 }, dmg: 55 }] },
+  { id: 'm_11t3', set: 11, rarity: 'RR', category: 'monster', stage: 2, attr: 'thunder', evolvesFrom: '雷星狼ライトニング・ハウンド', icon: '⚡🦁', name: '天雷皇ライガ・アストラル', hp: 150, retreat: 1, skills: [{ name: 'プラズマチェイン', cost: { thunder: 2 }, dmg: 50, effect: 'snipe_10', desc: '相手ベンチ1体にも10ダメ' }, { name: 'アルテマ・サンダー', cost: { thunder: 3 }, dmg: 120, effect: 'coin_paralyze', desc: 'コイン表なら相手マヒ' }] },
+  { id: 'm_11t4', set: 11, rarity: 'C', category: 'monster', stage: 0, attr: 'thunder', icon: '⚙️⚡', name: '星歯車・ギアボルト', hp: 60, retreat: 1, skills: [{ name: 'じしゃくノイズ', cost: { thunder: 1 }, dmg: 15, effect: 'coin_draw_1', desc: 'コイン表なら山札から1枚引く' }] },
+  { id: 'm_11t5', set: 11, rarity: 'U', category: 'monster', stage: 1, attr: 'thunder', evolvesFrom: '星歯車・ギアボルト', icon: '🤖⚡', name: '星導機兵テラ・スパーク', hp: 100, retreat: 2, skills: [{ name: 'チャージドロー', cost: { thunder: 1 }, dmg: 25, effect: 'draw_1', desc: '山札から1枚引く' }, { name: 'レールガン', cost: { thunder: 2 }, dmg: 60, effect: 'snipe_10', desc: '相手ベンチ1体にも10ダメ' }] },
+  { id: 'm_11t6', set: 11, rarity: 'RR', category: 'monster', stage: 2, attr: 'thunder', evolvesFrom: '星導機兵テラ・スパーク', icon: '🛸⚡', name: '超次元機動アーク・ゼウス', hp: 160, retreat: 2, skills: [{ name: 'オービタルショック', cost: { thunder: 2 }, dmg: 50, effect: 'snipe_all_10', desc: '相手ベンチ全員にも10ダメ' }, { name: 'ギガ・ヴォルテージ', cost: { thunder: 3 }, dmg: 130, effect: 'discard_self_ene_1', desc: '自分のエネ1個トラッシュ' }] },
+  { id: 'm_11t7', set: 11, rarity: 'C', category: 'monster', stage: 0, attr: 'thunder', icon: '🦅⚡', name: '閃光ツバメ・スラッシュ', hp: 50, retreat: 0, skills: [{ name: 'スピードボルト', cost: { thunder: 1 }, dmg: 20, effect: 'coin_bonus_10', desc: 'コイン表なら+10ダメ' }] },
+  { id: 'm_11t8', set: 11, rarity: 'R', category: 'monster', stage: 1, attr: 'thunder', evolvesFrom: '閃光ツバメ・スラッシュ', icon: '🦅🌌', name: '星閃の隼ヴェガ・ボルト', hp: 90, retreat: 0, skills: [{ name: 'クイックショック', cost: { thunder: 1 }, dmg: 30 }, { name: 'アストラ・ダイブ', cost: { thunder: 2 }, dmg: 60, effect: 'snipe_20', desc: '相手ベンチ1体にも20ダメ' }] },
+  { id: 'm_11t9', set: 11, rarity: 'C', category: 'monster', stage: 0, attr: 'thunder', icon: '🔋✨', name: '蓄星スライム・アンペア', hp: 60, retreat: 1, skills: [{ name: 'パルスガード', cost: { thunder: 1 }, dmg: 10, effect: 'shield_20', desc: '次ターン受ける技ダメ-20' }] },
+  { id: 'm_11t10', set: 11, rarity: 'R', category: 'monster', stage: 1, attr: 'thunder', evolvesFrom: '蓄星スライム・アンペア', icon: '🧲⚡', name: '磁界の魔導士マグネ・クロノス', hp: 100, retreat: 1, skills: [{ name: 'マグネトロン', cost: { thunder: 1 }, dmg: 30 }, { name: 'エレクトロ・トラップ', cost: { thunder: 2 }, dmg: 65, effect: 'trap', desc: '次ターン相手は逃げられない' }] },
+  { id: 'm_11t11', set: 11, rarity: 'C', category: 'monster', stage: 0, attr: 'thunder', icon: '🐱⚡', name: '静電ネコ・ビリニャ', hp: 50, retreat: 0, skills: [{ name: 'ぱちぱちひっかき', cost: { thunder: 1 }, dmg: 15, effect: 'coin_paralyze', desc: 'コイン表なら相手マヒ' }] },
+  { id: 'm_11t12', set: 11, rarity: 'U', category: 'monster', stage: 0, attr: 'thunder', icon: '🐝⚡', name: '稲妻ハチ・ワットビー', hp: 60, retreat: 0, skills: [{ name: 'スタン針', cost: { thunder: 1 }, dmg: 15, effect: 'coin_paralyze', desc: 'コイン表なら相手マヒ' }, { name: 'スウォームショック', cost: { thunder: 2 }, dmg: 45 }] },
+  { id: 'm_11t13', set: 11, rarity: 'U', category: 'monster', stage: 0, attr: 'thunder', icon: '☁️⚡', name: '雷雲の精霊クラウディ', hp: 70, retreat: 1, skills: [{ name: 'サンダーシャワー', cost: { thunder: 1 }, dmg: 10, effect: 'snipe_all_10', desc: '相手ベンチ全員にも10ダメ' }, { name: 'ビリビリ落とし', cost: { thunder: 2 }, dmg: 45 }] },
+  { id: 'm_11t14', set: 11, rarity: 'R', category: 'monster', stage: 0, attr: 'thunder', icon: '🎸⚡', name: '星響のロッカー・アンペラ', hp: 80, retreat: 1, skills: [{ name: 'エレクトリックライブ', cost: { thunder: 1 }, dmg: 25, effect: 'draw_1', desc: '山札から1枚引く' }, { name: 'サンダービート', cost: { thunder: 2 }, dmg: 55, effect: 'coin_bonus_15', desc: 'コイン表なら+15ダメ' }] },
+  { id: 'm_11t15', set: 11, rarity: 'R', category: 'monster', stage: 0, attr: 'thunder', icon: '⚔️⚡', name: '迅雷星騎士トール・スター', hp: 90, retreat: 1, skills: [{ name: 'プラズマスラスト', cost: { thunder: 1 }, dmg: 30 }, { name: 'ミョルニル・ドライブ', cost: { thunder: 2 }, dmg: 65, effect: 'equip_bonus_20', desc: '装備中なら+20ダメ' }] },
+  { id: 'm_11t16', set: 11, rarity: 'SR', category: 'monster', stage: 0, attr: 'thunder', icon: '🐉⚡', name: '天星雷竜クェーサー・ドラゴ', hp: 120, retreat: 1, skills: [{ name: 'パルサービーム', cost: { thunder: 2 }, dmg: 50, effect: 'snipe_10', desc: '相手ベンチ1体にも10ダメ' }, { name: 'ハイパー・ライトニング', cost: { thunder: 3 }, dmg: 100, effect: 'coin_paralyze', desc: 'コイン表なら相手マヒ' }] },
+  { id: 'm_11t17', set: 11, rarity: 'SR', category: 'monster', stage: 0, attr: 'thunder', icon: '⚡👑', name: '雷帝インドラ・シンギュラリティ', hp: 130, retreat: 2, skills: [{ name: '神雷の一閃', cost: { thunder: 2 }, dmg: 50, effect: 'discard_opp_ene_1', desc: '相手エネ1個トラッシュ' }, { name: 'ディメンション・サンダー', cost: { thunder: 3 }, dmg: 110, effect: 'recoil_10', desc: '自分にも10ダメ' }] },
+  { id: 'm_11t18', set: 11, rarity: 'USR', category: 'monster', stage: 0, attr: 'thunder', heartLoss: 2, icon: '🌩️🌠', name: '新創雷神ラプラス・ゼウス', hp: 190, retreat: 2, skills: [{ name: '星間連鎖雷', cost: { thunder: 2 }, dmg: 65, effect: 'snipe_all_15', desc: '相手ベンチ全員にも15ダメ' }, { name: 'オメガ・ジェネシスボルト', cost: { thunder: 4 }, dmg: 155, effect: 'draw_2', desc: '山札から2枚引く' }] },
+
+  // --- 光属性（18種） ---
+  { id: 'm_11l1', set: 11, rarity: 'C', category: 'monster', stage: 0, attr: 'light', icon: '✨🕊️', name: '星光の小鳩ルミネ', hp: 60, retreat: 1, skills: [{ name: 'ひかりのはね', cost: { light: 1 }, dmg: 20 }] },
+  { id: 'm_11l2', set: 11, rarity: 'U', category: 'monster', stage: 1, attr: 'light', evolvesFrom: '星光の小鳩ルミネ', icon: '🦢✨', name: '白星の聖鳥スワン・セレネ', hp: 100, retreat: 1, skills: [{ name: '光の慈愛', cost: { light: 1 }, dmg: 20, effect: 'heal_20', desc: '自分のHPを20回復' }, { name: 'ルミナスウイング', cost: { light: 2 }, dmg: 55 }] },
+  { id: 'm_11l3', set: 11, rarity: 'RR', category: 'monster', stage: 2, attr: 'light', evolvesFrom: '白星の聖鳥スワン・セレネ', icon: '👼👑', name: '熾天使セラフィム・ジェネシス', hp: 160, retreat: 2, skills: [{ name: '天上の福音', cost: { light: 2 }, dmg: 50, effect: 'heal_all_20', desc: '味方全員のHPを20回復' }, { name: 'スターライト・ジャッジメント', cost: { light: 3 }, dmg: 120, effect: 'shield_20', desc: '次ターン受ける技ダメ-20' }] },
+  { id: 'm_11l4', set: 11, rarity: 'C', category: 'monster', stage: 0, attr: 'light', icon: '🐑☀️', name: '星雲羊スターウール', hp: 60, retreat: 1, skills: [{ name: 'ふわふわヒール', cost: { light: 1 }, dmg: 10, effect: 'heal_15', desc: '自分のHPを15回復' }] },
+  { id: 'm_11l5', set: 11, rarity: 'U', category: 'monster', stage: 1, attr: 'light', evolvesFrom: '星雲羊スターウール', icon: '🐏🌟', name: '光冠の牧神アリエス・ノヴァ', hp: 100, retreat: 2, skills: [{ name: '浄化の輝き', cost: { light: 1 }, dmg: 25, effect: 'cure_self', desc: '自分の状態異常を回復' }, { name: 'スターリィ・チャージ', cost: { light: 2 }, dmg: 55 }] },
+  { id: 'm_11l6', set: 11, rarity: 'RR', category: 'monster', stage: 2, attr: 'light', evolvesFrom: '光冠の牧神アリエス・ノヴァ', icon: '🦄🌠', name: '極光聖馬ペガサス・オリジン', hp: 150, retreat: 1, skills: [{ name: '希望のオーラ', cost: { light: 2 }, dmg: 50, effect: 'heal_bench_20', desc: '自分ベンチ全員のHPを20回復' }, { name: 'ヘブンズ・クロス', cost: { light: 3 }, dmg: 115, effect: 'draw_1', desc: '山札から1枚引く' }] },
+  { id: 'm_11l7', set: 11, rarity: 'C', category: 'monster', stage: 0, attr: 'light', icon: '🔔✨', name: '聖鈴の妖精ベルル', hp: 50, retreat: 1, skills: [{ name: 'いのりの鐘', cost: { light: 1 }, dmg: 10, effect: 'coin_draw_1', desc: 'コイン表なら山札から1枚引く' }] },
+  { id: 'm_11l8', set: 11, rarity: 'R', category: 'monster', stage: 1, attr: 'light', evolvesFrom: '聖鈴の妖精ベルル', icon: '🔔👑', name: '暁鐘の巫女オーロラ・ベル', hp: 90, retreat: 1, skills: [{ name: 'ディバインチャイム', cost: { light: 1 }, dmg: 25, effect: 'heal_30_cure', desc: '自分のHPを30回復＆状態異常回復' }, { name: 'セイクリッドエコー', cost: { light: 2 }, dmg: 55 }] },
+  { id: 'm_11l9', set: 11, rarity: 'C', category: 'monster', stage: 0, attr: 'light', icon: '🛡️✨', name: '白銀の盾兵イージス子', hp: 70, retreat: 2, skills: [{ name: '光のまもり', cost: { light: 1 }, dmg: 10, effect: 'shield_20', desc: '次ターン受ける技ダメ-20' }] },
+  { id: 'm_11l10', set: 11, rarity: 'R', category: 'monster', stage: 1, attr: 'light', evolvesFrom: '白銀の盾兵イージス子', icon: '🛡️👑', name: '聖城の守護者ホーリーウォール', hp: 110, retreat: 3, skills: [{ name: 'シールドバッシュ', cost: { light: 1 }, dmg: 30 }, { name: 'アストラ・バリア', cost: { light: 2 }, dmg: 65, effect: 'shield_30', desc: '次ターン受ける技ダメ-30' }] },
+  { id: 'm_11l11', set: 11, rarity: 'C', category: 'monster', stage: 0, attr: 'light', icon: '🐇🌙', name: '月光ウサギ・ルナリー', hp: 60, retreat: 0, skills: [{ name: 'ムーンステップ', cost: { light: 1 }, dmg: 20, effect: 'coin_shield_20', desc: 'コイン表なら次ターン受けるダメ-20' }] },
+  { id: 'm_11l12', set: 11, rarity: 'U', category: 'monster', stage: 0, attr: 'light', icon: '🦉🌟', name: '星詠みの梟オウル・ソフィア', hp: 70, retreat: 1, skills: [{ name: '星の導き', cost: { light: 1 }, dmg: 15, effect: 'draw_1', desc: '山札から1枚引く' }, { name: 'スターウイング', cost: { light: 2 }, dmg: 45 }] },
+  { id: 'm_11l13', set: 11, rarity: 'U', category: 'monster', stage: 0, attr: 'light', icon: '🕯️🌟', name: '聖燭の守護霊ルクス', hp: 70, retreat: 1, skills: [{ name: 'ほのかな癒やし', cost: { light: 1 }, dmg: 10, effect: 'heal_all_10', desc: '味方全員のHPを10回復' }, { name: 'ホーリーフレイム', cost: { light: 2 }, dmg: 45 }] },
+  { id: 'm_11l14', set: 11, rarity: 'R', category: 'monster', stage: 0, attr: 'light', icon: '⚔️🌟', name: '暁光の聖騎士ガブリエル・アーク', hp: 90, retreat: 1, skills: [{ name: 'セイントソード', cost: { light: 1 }, dmg: 30 }, { name: 'ホーリーブレード', cost: { light: 2 }, dmg: 60, effect: 'equip_bonus_20', desc: '装備中なら+20ダメ' }] },
+  { id: 'm_11l15', set: 11, rarity: 'R', category: 'monster', stage: 0, attr: 'light', icon: '👸✨', name: '星輝の聖女クララ・ルミナス', hp: 80, retreat: 1, skills: [{ name: 'グレースヒール', cost: { light: 1 }, dmg: 20, effect: 'heal_30', desc: '自分のHPを30回復' }, { name: 'シャイニングレイ', cost: { light: 2 }, dmg: 55, effect: 'cure_self', desc: '自分の状態異常を回復' }] },
+  { id: 'm_11l16', set: 11, rarity: 'SR', category: 'monster', stage: 0, attr: 'light', icon: '🐉☀️', name: '白星聖竜アルビレオ・ドーン', hp: 120, retreat: 2, skills: [{ name: '暁の祈り', cost: { light: 2 }, dmg: 50, effect: 'heal_all_10', desc: '味方全員のHPを10回復' }, { name: 'スーパー・ルミナンス', cost: { light: 3 }, dmg: 95, effect: 'shield_30', desc: '次ターン受ける技ダメ-30' }] },
+  { id: 'm_11l17', set: 11, rarity: 'SR', category: 'monster', stage: 0, attr: 'light', icon: '☀️👑', name: '太陽の審判神ソラリス・レクス', hp: 130, retreat: 2, skills: [{ name: '光輪の制約', cost: { light: 2 }, dmg: 50, effect: 'trap', desc: '次ターン相手は逃げられない' }, { name: 'ジャッジメント・ノヴァ', cost: { light: 3 }, dmg: 105, effect: 'heal_30', desc: '自分のHPを30回復' }] },
+  { id: 'm_11l18', set: 11, rarity: 'USR', category: 'monster', stage: 0, attr: 'light', heartLoss: 2, icon: '🌟🌠', name: '新創光神エル・アストラル', hp: 190, retreat: 2, skills: [{ name: '創世の白光', cost: { light: 2 }, dmg: 65, effect: 'heal_all_20', desc: '味方全員のHPを20回復' }, { name: 'エターナル・ジェネシス', cost: { light: 4 }, dmg: 155, effect: 'shield_30', desc: '次ターン受ける技ダメ-30' }] },
+
+  // --- 闇属性（18種） ---
+  { id: 'm_11d1', set: 11, rarity: 'C', category: 'monster', stage: 0, attr: 'dark', icon: '🦇🌑', name: '宵闇コウモリ・シャドウィー', hp: 60, retreat: 0, skills: [{ name: 'やみの羽音', cost: { dark: 1 }, dmg: 20 }] },
+  { id: 'm_11d2', set: 11, rarity: 'U', category: 'monster', stage: 1, attr: 'dark', evolvesFrom: '宵闇コウモリ・シャドウィー', icon: '🧛‍♂️🌙', name: '星蝕の吸血鬼ノクト・ブラッド', hp: 90, retreat: 1, skills: [{ name: 'ナイトドレイン', cost: { dark: 1 }, dmg: 25, effect: 'drain_half', desc: '与えたダメの半分回復' }, { name: 'シャドウクロウ', cost: { dark: 2 }, dmg: 55 }] },
+  { id: 'm_11d3', set: 11, rarity: 'RR', category: 'monster', stage: 2, attr: 'dark', evolvesFrom: '星蝕の吸血鬼ノクト・ブラッド', icon: '👑🦇', name: '終夜の覇王ドラキュラ・エクリプス', hp: 150, retreat: 2, skills: [{ name: '漆黒の契約', cost: { dark: 2 }, dmg: 55, effect: 'drain_half', desc: '与えたダメの半分回復' }, { name: 'ブラッドムーン・終焉', cost: { dark: 3 }, dmg: 120, effect: 'discard_opp_ene_1', desc: '相手エネ1個トラッシュ' }] },
+  { id: 'm_11d4', set: 11, rarity: 'C', category: 'monster', stage: 0, attr: 'dark', icon: '🐈‍⬛🌌', name: '黒星ネコ・ミステリー', hp: 50, retreat: 0, skills: [{ name: '影のじゃれつき', cost: { dark: 1 }, dmg: 15, effect: 'coin_poison', desc: 'コイン表なら相手毒' }] },
+  { id: 'm_11d5', set: 11, rarity: 'U', category: 'monster', stage: 1, attr: 'dark', evolvesFrom: '黒星ネコ・ミステリー', icon: '🐆🌑', name: '月蝕豹パンサー・ノクス', hp: 90, retreat: 0, skills: [{ name: 'シャドウバイト', cost: { dark: 1 }, dmg: 20, effect: 'poison', desc: '相手を毒状態にする' }, { name: 'ナイトハント', cost: { dark: 2 }, dmg: 60 }] },
+  { id: 'm_11d6', set: 11, rarity: 'RR', category: 'monster', stage: 2, attr: 'dark', evolvesFrom: '月蝕豹パンサー・ノクス', icon: '🐉🌑', name: '虚空星竜ヴォイド・フェンリル', hp: 160, retreat: 2, skills: [{ name: 'ブラックホール牙', cost: { dark: 2 }, dmg: 55, effect: 'trap', desc: '次ターン相手は逃げられない' }, { name: 'アビス・ファング', cost: { dark: 3 }, dmg: 125, effect: 'status_bonus_40', desc: '相手が状態異常なら+40ダメ' }] },
+  { id: 'm_11d7', set: 11, rarity: 'C', category: 'monster', stage: 0, attr: 'dark', icon: '👻🌑', name: '星屑の亡霊ファントミー', hp: 50, retreat: 1, skills: [{ name: 'こわいささやき', cost: { dark: 1 }, dmg: 15, effect: 'coin_bonus_10', desc: 'コイン表なら+10ダメ' }] },
+  { id: 'm_11d8', set: 11, rarity: 'R', category: 'monster', stage: 1, attr: 'dark', evolvesFrom: '星屑の亡霊ファントミー', icon: '💀🌌', name: '冥星の死神レイス・オメガ', hp: 90, retreat: 1, skills: [{ name: 'ソウルシザー', cost: { dark: 1 }, dmg: 25, effect: 'snipe_10', desc: '相手ベンチ1体にも10ダメ' }, { name: 'グリム・レクイエム', cost: { dark: 2 }, dmg: 60, effect: 'status_bonus_30', desc: '相手が状態異常なら+30ダメ' }] },
+  { id: 'm_11d9', set: 11, rarity: 'C', category: 'monster', stage: 0, attr: 'dark', icon: '🕷️🌑', name: '星網グモ・ウェブノクス', hp: 60, retreat: 1, skills: [{ name: 'ねばねば影糸', cost: { dark: 1 }, dmg: 10, effect: 'trap', desc: '次ターン相手は逃げられない' }] },
+  { id: 'm_11d10', set: 11, rarity: 'R', category: 'monster', stage: 1, attr: 'dark', evolvesFrom: '星網グモ・ウェブノクス', icon: '🕸️☠️', name: '闇織の女郎蜘蛛アラクネ・ダスク', hp: 100, retreat: 1, skills: [{ name: 'カーススレッド', cost: { dark: 1 }, dmg: 25, effect: 'poison', desc: '相手を毒状態にする' }, { name: 'ナイトメアウェブ', cost: { dark: 2 }, dmg: 65, effect: 'snipe_10', desc: '相手ベンチ1体にも10ダメ' }] },
+  { id: 'm_11d11', set: 11, rarity: 'C', category: 'monster', stage: 0, attr: 'dark', icon: '🐦‍⬛🌙', name: '夜烏クロウ・ダスク', hp: 60, retreat: 0, skills: [{ name: 'ダークフェザー', cost: { dark: 1 }, dmg: 20, effect: 'coin_draw_1', desc: 'コイン表なら山札から1枚引く' }] },
+  { id: 'm_11d12', set: 11, rarity: 'U', category: 'monster', stage: 0, attr: 'dark', icon: '🐍☠️', name: '星毒の黒蛇オロチ・ミスト', hp: 70, retreat: 1, skills: [{ name: 'どくのきば', cost: { dark: 1 }, dmg: 15, effect: 'poison', desc: '相手を毒状態にする' }, { name: 'シャドウコイル', cost: { dark: 2 }, dmg: 45 }] },
+  { id: 'm_11d13', set: 11, rarity: 'U', category: 'monster', stage: 0, attr: 'dark', icon: '🎭🌑', name: '星影の道化師ジェスター・ノワール', hp: 70, retreat: 1, skills: [{ name: 'トリックショー', cost: { dark: 1 }, dmg: 20, effect: 'gamble_coin_10', desc: 'コイン表ならさらに+10ダメ' }, { name: 'ブラックジョーク', cost: { dark: 2 }, dmg: 45, effect: 'draw_1', desc: '山札から1枚引く' }] },
+  { id: 'm_11d14', set: 11, rarity: 'R', category: 'monster', stage: 0, attr: 'dark', icon: '🗡️🌑', name: '暗星のアサシン・シャドウエッジ', hp: 80, retreat: 0, skills: [{ name: '影縫いの短剣', cost: { dark: 1 }, dmg: 25, effect: 'trap', desc: '次ターン相手は逃げられない' }, { name: 'ナイトブレイド', cost: { dark: 2 }, dmg: 60, effect: 'equip_bonus_30', desc: '装備中なら+30ダメ' }] },
+  { id: 'm_11d15', set: 11, rarity: 'R', category: 'monster', stage: 0, attr: 'dark', icon: '🔮🌑', name: '深淵の占星術師カサンドラ', hp: 80, retreat: 1, skills: [{ name: 'ダークオーメン', cost: { dark: 1 }, dmg: 20, effect: 'draw_1', desc: '山札から1枚引く' }, { name: 'ヴォイドカース', cost: { dark: 2 }, dmg: 55, effect: 'poison', desc: '相手を毒状態にする' }] },
+  { id: 'm_11d16', set: 11, rarity: 'SR', category: 'monster', stage: 0, attr: 'dark', icon: '🐲🕳️', name: 'ブラックホール竜ニヒル・ドラゴ', hp: 120, retreat: 2, skills: [{ name: '重力崩壊', cost: { dark: 2 }, dmg: 50, effect: 'discard_opp_ene_1', desc: '相手エネ1個トラッシュ' }, { name: 'イベント・ホライズン', cost: { dark: 3 }, dmg: 105, effect: 'recoil_10', desc: '自分にも10ダメ' }] },
+  { id: 'm_11d17', set: 11, rarity: 'SR', category: 'monster', stage: 0, attr: 'dark', icon: '😈🌌', name: '終焉の魔王タルタロス・ゼクス', hp: 130, retreat: 3, skills: [{ name: 'アビスの鎖', cost: { dark: 2 }, dmg: 55, effect: 'status_poison_burn', desc: '相手を毒＆やけどにする' }, { name: 'ディストーション・エンド', cost: { dark: 3 }, dmg: 110, effect: 'discard_opp_ene_1', desc: '相手エネ1個トラッシュ' }] },
+  { id: 'm_11d18', set: 11, rarity: 'USR', category: 'monster', stage: 0, attr: 'dark', heartLoss: 2, icon: '🌑🌠', name: '新創闇神ニュクス・オメガ', hp: 190, retreat: 2, skills: [{ name: '常闇の蝕み', cost: { dark: 2 }, dmg: 65, effect: 'status_poison_burn', desc: '相手を毒＆やけどにする' }, { name: 'シングラリティ・ヴォイド', cost: { dark: 4 }, dmg: 160, effect: 'discard_opp_ene_1', desc: '相手エネ1個トラッシュ' }] },
+
+  // --- 多色2色（15種） ---
+  { id: 'm_11mc1', set: 11, rarity: 'R', category: 'monster', stage: 0, attr: 'multi', attrs: ['grass', 'water'], icon: '🌿🌊', name: '星泉の精霊ミズホ・シルフ', hp: 90, retreat: 1, skills: [{ name: 'アクアリーフ', cost: { grass: 1, water: 1 }, dmg: 45, effect: 'heal_20', desc: '自分のHPを20回復' }] },
+  { id: 'm_11mc2', set: 11, rarity: 'R', category: 'monster', stage: 0, attr: 'multi', attrs: ['grass', 'fire'], icon: '🌿🔥', name: '紅樹の守護獣バルサム・フレア', hp: 90, retreat: 2, skills: [{ name: 'ブレイズソーン', cost: { grass: 1, fire: 1 }, dmg: 50, effect: 'coin_burn', desc: 'コイン表なら相手やけど' }] },
+  { id: 'm_11mc3', set: 11, rarity: 'R', category: 'monster', stage: 0, attr: 'multi', attrs: ['grass', 'thunder'], icon: '🌿⚡', name: '疾風雷鹿シルヴァ・ボルト', hp: 90, retreat: 1, skills: [{ name: 'スパークダッシュ', cost: { grass: 1, thunder: 1 }, dmg: 45, effect: 'draw_1', desc: '山札から1枚引く' }] },
+  { id: 'm_11mc4', set: 11, rarity: 'RR', category: 'monster', stage: 0, attr: 'multi', attrs: ['grass', 'light'], icon: '🌿☀️', name: '翠光の聖天使フローラ・ルミナ', hp: 110, retreat: 1, skills: [{ name: 'ブレスオブスター', cost: { grass: 1, light: 1 }, dmg: 45, effect: 'heal_all_10', desc: '味方全員のHPを10回復' }, { name: 'セレスチャル・ブルーム', cost: { grass: 1, light: 2 }, dmg: 85 }] },
+  { id: 'm_11mc5', set: 11, rarity: 'R', category: 'monster', stage: 0, attr: 'multi', attrs: ['grass', 'dark'], icon: '🌿🌑', name: '毒霧の幻鹿ヴェノム・ノクス', hp: 90, retreat: 1, skills: [{ name: 'ダークスポア', cost: { grass: 1, dark: 1 }, dmg: 50, effect: 'poison', desc: '相手を毒状態にする' }] },
+  { id: 'm_11mc6', set: 11, rarity: 'RR', category: 'monster', stage: 0, attr: 'multi', attrs: ['water', 'fire'], icon: '🌊🔥', name: '星嵐の蒸気竜スチーム・ノヴァ', hp: 120, retreat: 2, skills: [{ name: 'ミストヒート', cost: { water: 1, fire: 1 }, dmg: 50, effect: 'draw_1', desc: '山札から1枚引く' }, { name: 'ガイザーバースト', cost: { water: 2, fire: 1 }, dmg: 95, effect: 'burn', desc: '相手をやけど状態にする' }] },
+  { id: 'm_11mc7', set: 11, rarity: 'RR', category: 'monster', stage: 0, attr: 'multi', attrs: ['water', 'thunder'], icon: '🌊⚡', name: '蒼雷の星海竜テンペスト・ドラゴ', hp: 120, retreat: 2, skills: [{ name: 'サンダータイド', cost: { water: 1, thunder: 1 }, dmg: 50, effect: 'snipe_10', desc: '相手ベンチ1体にも10ダメ' }, { name: 'プラズマ・ツナミ', cost: { water: 1, thunder: 2 }, dmg: 90, effect: 'snipe_all_10', desc: '相手ベンチ全員にも10ダメ' }] },
+  { id: 'm_11mc8', set: 11, rarity: 'SR', category: 'monster', stage: 0, attr: 'multi', attrs: ['water', 'light'], icon: '🌊☀️', name: '氷星の神女セレステ・アクア', hp: 120, retreat: 1, skills: [{ name: 'スターリーヒール', cost: { water: 1, light: 1 }, dmg: 50, effect: 'heal_30', desc: '自分のHPを30回復' }, { name: 'オーロラ・レクイエム', cost: { water: 2, light: 1 }, dmg: 95, effect: 'shield_20', desc: '次ターン受ける技ダメ-20' }] },
+  { id: 'm_11mc9', set: 11, rarity: 'R', category: 'monster', stage: 0, attr: 'multi', attrs: ['water', 'dark'], icon: '🌊🌑', name: '深淵の星鮫アビス・シャーク', hp: 90, retreat: 1, skills: [{ name: 'ディープバイト', cost: { water: 1, dark: 1 }, dmg: 55, effect: 'trap', desc: '次ターン相手は逃げられない' }] },
+  { id: 'm_11mc10', set: 11, rarity: 'SR', category: 'monster', stage: 0, attr: 'multi', attrs: ['fire', 'thunder'], icon: '🔥⚡', name: '超新星の雷炎神ヴァルカン・ゼクス', hp: 130, retreat: 2, skills: [{ name: 'プラズマフレア', cost: { fire: 1, thunder: 1 }, dmg: 55, effect: 'burn', desc: '相手をやけど状態にする' }, { name: 'メテオ・ライトニング', cost: { fire: 2, thunder: 1 }, dmg: 105, effect: 'recoil_10', desc: '自分にも10ダメ' }] },
+  { id: 'm_11mc11', set: 11, rarity: 'SR', category: 'monster', stage: 0, attr: 'multi', attrs: ['fire', 'light'], icon: '🔥☀️', name: '暁星の太陽神アポロン・ノヴァ', hp: 120, retreat: 1, skills: [{ name: 'サンライズドロー', cost: { fire: 1, light: 1 }, dmg: 55, effect: 'draw_1', desc: '山札から1枚引く' }, { name: 'ソーラー・コロナ', cost: { fire: 2, light: 1 }, dmg: 100, effect: 'heal_20', desc: '自分のHPを20回復' }] },
+  { id: 'm_11mc12', set: 11, rarity: 'SR', category: 'monster', stage: 0, attr: 'multi', attrs: ['fire', 'dark'], icon: '🔥🌑', name: '黒炎の星魔王アスモデウス・ノクス', hp: 130, retreat: 3, skills: [{ name: 'ヘルズエクリプス', cost: { fire: 1, dark: 1 }, dmg: 55, effect: 'status_poison_burn', desc: '相手を毒＆やけどにする' }, { name: 'ダークインフェルノ', cost: { fire: 2, dark: 1 }, dmg: 105, effect: 'discard_opp_ene_1', desc: '相手エネ1個トラッシュ' }] },
+  { id: 'm_11mc13', set: 11, rarity: 'RR', category: 'monster', stage: 0, attr: 'multi', attrs: ['thunder', 'light'], icon: '⚡☀️', name: '星雷の熾天使ラミエル・ボルト', hp: 130, retreat: 1, skills: [{ name: 'ヘブンリースパーク', cost: { thunder: 1, light: 1 }, dmg: 50, effect: 'heal_30', desc: '自分のHPを30回復' }, { name: 'アーク・ジャッジメント', cost: { thunder: 2, light: 1 }, dmg: 95, effect: 'coin_paralyze', desc: 'コイン表なら相手マヒ' }] },
+  { id: 'm_11mc14', set: 11, rarity: 'R', category: 'monster', stage: 0, attr: 'multi', attrs: ['thunder', 'dark'], icon: '⚡🌑', name: '紫黒の星雷狼カオス・フェンリル', hp: 90, retreat: 1, skills: [{ name: 'ヴォイドスパーク', cost: { thunder: 1, dark: 1 }, dmg: 50, effect: 'coin_paralyze', desc: 'コイン表なら相手マヒ' }] },
+  { id: 'm_11mc15', set: 11, rarity: 'SR', category: 'monster', stage: 0, attr: 'multi', attrs: ['light', 'dark'], icon: '☀️🌑', name: '双星の調停者アストラ・バランス', hp: 120, retreat: 1, skills: [{ name: 'トワイライト・ゲート', cost: { light: 1, dark: 1 }, dmg: 50, effect: 'draw_1', desc: '山札から1枚引く' }, { name: 'ニュー・ジェネシス', cost: { light: 2, dark: 1 }, dmg: 100, effect: 'drain_half', desc: '与えたダメの半分回復' }] },
+
+  // --- 多色3色「星界三皇竜」USRモンスター（6種） ---
+  { id: 'm_11mc16', set: 11, rarity: 'USR', category: 'monster', stage: 0, attr: 'multi', attrs: ['grass', 'water', 'light'], heartLoss: 2, icon: '🐲🌿', name: '星界三皇竜テラ・オケアノス', hp: 190, retreat: 2, skills: [{ name: '星生命の聖泉', cost: { grass: 1, water: 1, light: 1 }, dmg: 115, effect: 'heal_all_20', desc: '味方全員のHPを20回復' }, { name: 'エデン・アストラル', cost: { any: 4 }, dmg: 155, effect: 'shield_30', desc: '次ターン受ける技ダメ-30' }] },
+  { id: 'm_11mc17', set: 11, rarity: 'USR', category: 'monster', stage: 0, attr: 'multi', attrs: ['fire', 'thunder', 'dark'], heartLoss: 2, icon: '🐲🔥', name: '星界三皇竜ノヴァ・ヴォルカ', hp: 200, retreat: 3, skills: [{ name: '超新星雷獄波', cost: { fire: 1, thunder: 1, dark: 1 }, dmg: 120, effect: 'burn', desc: '相手をやけど状態にする' }, { name: 'ビッグバン・カタストロフ', cost: { any: 4 }, dmg: 165, effect: 'discard_opp_ene_1', desc: '相手エネ1個トラッシュ' }] },
+  { id: 'm_11mc18', set: 11, rarity: 'USR', category: 'monster', stage: 0, attr: 'multi', attrs: ['fire', 'light', 'grass'], heartLoss: 2, icon: '🐲☀️', name: '星界三皇竜ヘリオス・ガイア', hp: 190, retreat: 2, skills: [{ name: '新創の陽炎', cost: { fire: 1, light: 1, grass: 1 }, dmg: 110, effect: 'heal_bench_20', desc: '自分ベンチ全員のHPを20回復' }, { name: 'ソーラー・セフィロト', cost: { any: 4 }, dmg: 155, effect: 'heal_40', desc: '自分のHPを40回復' }] },
+  { id: 'm_11mc19', set: 11, rarity: 'USR', category: 'monster', stage: 0, attr: 'multi', attrs: ['water', 'thunder', 'dark'], heartLoss: 2, icon: '🐲🌊', name: '星界三皇竜レヴィア・ヴォイド', hp: 190, retreat: 2, skills: [{ name: '星淵の嵐', cost: { water: 1, thunder: 1, dark: 1 }, dmg: 110, effect: 'snipe_all_15', desc: '相手ベンチ全員にも15ダメ' }, { name: 'ゼロ・テンペスト', cost: { any: 4 }, dmg: 155, effect: 'discard_opp_ene_1', desc: '相手エネ1個トラッシュ' }] },
+  { id: 'm_11mc20', set: 11, rarity: 'USR', category: 'monster', stage: 0, attr: 'multi', attrs: ['light', 'dark', 'thunder'], heartLoss: 2, icon: '🐲⚡', name: '新創三皇竜エオン・ルミナス', hp: 190, retreat: 2, skills: [{ name: '永遠の雷光', cost: { light: 1, dark: 1, thunder: 1 }, dmg: 110, effect: 'draw_2', desc: '山札から2枚引く' }, { name: 'シンギュラリティ・レイ', cost: { any: 4 }, dmg: 155, effect: 'drain_half', desc: '与えたダメの半分回復' }] },
+  { id: 'm_11mc21', set: 11, rarity: 'USR', category: 'monster', stage: 0, attr: 'multi', attrs: ['grass', 'fire', 'dark'], heartLoss: 2, icon: '🐲🌋', name: '新創三皇竜ベノム・エクリプス', hp: 190, retreat: 3, skills: [{ name: '星蝕の業火', cost: { grass: 1, fire: 1, dark: 1 }, dmg: 110, effect: 'status_poison_burn', desc: '相手を毒＆やけどにする' }, { name: 'カタストロフィ・オメガ', cost: { any: 4 }, dmg: 155, effect: 'discard_opp_ene_1', desc: '相手エネ1個トラッシュ' }] },
+
+  // --- アイテム（グッズ）（9種） ---
+  { id: 'i_11_1', set: 11, rarity: 'R', category: 'item', subType: 'normal', effect: 'force_switch_opp', icon: '📯🌌', name: '星界の強制転移笛', desc: '相手のバトル場とベンチを入れ替える。（入れ替える際は相手がモンスターを選ぶ）' },
+  { id: 'i_11_2', set: 11, rarity: 'SR', category: 'item', subType: 'normal', effect: 'balance_of_ruin', icon: '⚖️🌠', name: '終焉の天秤', desc: '自分の手札を2枚選んでトラッシュし、コインを投げる。表なら5枚、裏なら3枚相手の手札をランダムにトラッシュする。' },
+  { id: 'i_11_3', set: 11, rarity: 'RR', category: 'item', subType: 'normal', effect: 'steal_energy', icon: '🧲🌠', name: 'アストラル・ドレイン', desc: '相手の場のモンスターについている好きなエネルギー1枚を奪い、自分のモンスターにつける。' },
+  { id: 'i_11_4', set: 11, rarity: 'R', category: 'item', subType: 'normal', effect: 'war_cry_30', icon: '🥁🌠', name: '星界軍の進撃歌', desc: 'このターン、自分のモンスターの技ダメージ+30、次のターン受けるダメージ-30。' },
+  { id: 'i_11_5', set: 11, rarity: 'U', category: 'item', subType: 'normal', effect: 'heal_50_cure', icon: '🧪🌠', name: '新創の星露薬', desc: '自分のモンスター1体のHPを50回復し、状態異常もすべて回復する。' },
+  { id: 'i_11_6', set: 11, rarity: 'U', category: 'item', subType: 'normal', effect: 'draw_2', icon: '📜🌠', name: '星界の黙示録', desc: '自分の山札からカードを2枚引く。' },
+  { id: 'i_11_7', set: 11, rarity: 'R', category: 'item', subType: 'normal', effect: 'search_basic', icon: '🔔🌠', name: '新創の呼び鐘', desc: '山札から「たねモンスター」1枚を手札に加える。' },
+  { id: 'i_11_8', set: 11, rarity: 'R', category: 'item', subType: 'normal', effect: 'evolve_from_deck', icon: '💎🌠', name: '星華の進化石', desc: '山札から「進化モンスター」1枚を選び、場の進化元に重ねて直接進化させる。' },
+  { id: 'i_11_9', set: 11, rarity: 'RR', category: 'item', subType: 'normal', effect: 'search_ene_2', icon: '🔋🌠', name: '星間エネルギー炉', desc: '山札から「エネルギー」を2枚まで手札に加える。' },
+
+  // --- 装備アイテム（6種） ---
+  { id: 'eq_11_1', set: 11, rarity: 'R', category: 'item', subType: 'equip', equipType: 'thorns_20', effect: 'thorns_20', icon: '🦔🌌', name: '【装備】星棘の反撃鎧', desc: '【装備】技を受けた際、攻撃したモンスターに20ダメージ。(1体1枚まで)' },
+  { id: 'eq_11_2', set: 11, rarity: 'RR', category: 'item', subType: 'equip', equipType: 'sun_grass_40', effect: 'sun_grass_40', icon: '☀️🌱', name: '【装備】恒星の葉冠', desc: '【装備】草タイプにつけることができ、毎ターン終了時にHPを40回復。(1体1枚まで)' },
+  { id: 'eq_11_3', set: 11, rarity: 'U', category: 'item', subType: 'equip', equipType: 'retreat_0', effect: 'retreat_0', icon: '👢🌠', name: '【装備】星風の翼靴', desc: '【装備】つけたモンスターのにげる必要エネルギーが0になる。(1体1枚まで)' },
+  { id: 'eq_11_4', set: 11, rarity: 'R', category: 'item', subType: 'equip', equipType: 'atk_20', effect: 'atk_20', icon: '🗡️🌠', name: '【装備】新創の星光剣', desc: '【装備】つけたモンスターの技ダメージ+20。(1体1枚まで)' },
+  { id: 'eq_11_5', set: 11, rarity: 'RR', category: 'item', subType: 'equip', equipType: 'hp_40', effect: 'hp_40', icon: '🛡️🌠', name: '【装備】星界の守護盾', desc: '【装備】つけたモンスターの最大HP+40。(1体1枚まで)' },
+  { id: 'eq_11_6', set: 11, rarity: 'USR', category: 'item', subType: 'equip', equipType: 'atk_30_hp_30', effect: 'atk_30_hp_30', icon: '🔱🌠', name: '【装備】星創神の神器', desc: '【装備】つけたモンスターの最大HP+30 ＆ 技ダメージ+30。(1体1枚まで)' },
+
+  // --- スペシャルカード（6種） ---
+  { id: 's_11_1', set: 11, rarity: 'SR', category: 'special', subType: 'normal', icon: '🪞🌠', name: '星界転移の鏡', effect: 'swap_active_monsters', desc: '【SP】自分のバトル場と相手のバトル場のモンスターを、ついているエネルギーや装備アイテムごと入れ替える。' },
+  { id: 's_11_2', set: 11, rarity: 'SR', category: 'special', subType: 'normal', icon: '⏳🌠', name: '時空反転の砂時計', effect: 'swap_decks', desc: '【SP】お互いの山札を入れ替える。' },
+  { id: 's_11_3', set: 11, rarity: 'RR', category: 'special', subType: 'normal', icon: '🌌🃏', name: '星淵からの召喚', effect: 'draw_opp_deck_3', desc: '【SP】相手の山札の上から3枚を引き、自分の手札に加える。' },
+  { id: 's_11_4', set: 11, rarity: 'R', category: 'special', subType: 'energy', energyType: 'rainbow', icon: '💎🌠', name: '星界のプリズム結晶', effect: 'rainbow', desc: '【SP】モンスターにつける。全属性どのエネルギー1個分としても働く。' },
+  { id: 's_11_5', set: 11, rarity: 'RR', category: 'special', subType: 'normal', icon: '🪄🌠', name: '新創召喚の儀', effect: 'summon_bench_from_deck', desc: '【SP】山札から「たねモンスター」1枚を選び、直接自分のベンチに出す。' },
+  { id: 's_11_6', set: 11, rarity: 'USR', category: 'special', subType: 'normal', icon: '🌠👑', name: '星界新創の奇跡', effect: 'star_miracle', desc: '【SP】味方全員のHP50回復＆状態異常をすべて回復し、山札から2枚引く。' }
 
 ];
 
@@ -5841,6 +6145,7 @@ const SET_NAMES = {
   8: '第8弾 虹彩と皇竜の共鳴',
   9: '第9弾 天元と万象の創世記',
   10: '第10弾 創世とオメガの鼓動',
+  11: '第11弾 星界の終焉と新創世',
 };
 
 const ATTR_TO_ENERGY_CARD_ID = {
@@ -6316,6 +6621,7 @@ async function logout() {
   if (_apBadge) _apBadge.style.display = 'none';
   document.getElementById('app-header').style.display = 'none';
   document.getElementById('login-pw').value = '';
+  if (typeof leaveOnlinePresence === 'function') leaveOnlinePresence(false);
   showScreen('login');
 }
 
@@ -6333,6 +6639,8 @@ function enterApp() {
       }
     });
   }
+  if (typeof initOnlinePresence === 'function') initOnlinePresence();
+  if (typeof updateOnlinePresenceState === 'function') updateOnlinePresenceState(true);
   showScreen('home');
 }
 
@@ -6424,6 +6732,7 @@ async function switchActiveDeck(idx) {
 function showScreen(name) {
   if (_isVersionBlocked) return;
   checkAppVersionLock(false);
+  if (typeof updateOnlinePresenceState === 'function') updateOnlinePresenceState(false);
   hideGlobalCardZoom();
   document.body.classList.toggle('in-battle-mode', name === 'battle');
   document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
@@ -7138,7 +7447,7 @@ function exportDeckJson() {
 
   const payload = {
     app: 'ELEMENTAL CHRONICLE',
-    version: typeof APP_VERSION !== 'undefined' ? APP_VERSION : 'V2.0.1',
+    version: typeof APP_VERSION !== 'undefined' ? APP_VERSION : 'V2.0.3',
     exportedAt: new Date().toISOString(),
     deckName: deckName,
     cards: [...tempDeck],
@@ -7496,7 +7805,6 @@ const CARD_KANA_MAP = {
   'm_10w18': 'そうせいかいしんおめがりゔぁいあさん',
 
   // 第10弾 読み仮名マップ（炎属性）
-  'm_10f1': 'ひのこのせいれいうぃすぷ',
   'm_10f2': 'ぐれんのししれおんふれあ',
   'm_10f3': 'えんていししおうそるれおん',
   'm_10f4': 'かえんすらいむぼむ',
@@ -7511,7 +7819,6 @@ const CARD_KANA_MAP = {
   'm_10f13': 'ごうかのやりつかいいぐにす',
   'm_10f14': 'ぐれんのとうしぶれいず',
   'm_10f15': 'めがとんぼまー',
-  'm_10f16': 'ふしちょうおうふぇにくすぜろ',
   'm_10f17': 'れんごくのせんしんあれすぶれいず',
   'm_10f18': 'そうせいえんしんおめがいぐにす',
 
@@ -7529,15 +7836,12 @@ const CARD_KANA_MAP = {
   'm_10t11': 'せいでんきねずみちゅうぼると',
   'm_10t12': 'らいこうのようせいるみなぼると',
   'm_10t13': 'でんちごーれむせる',
-  'm_10t14': 'らいめいのけんしらいでん',
   'm_10t15': 'じんらいのやりきしゔぁるきりーぼると',
   'm_10t16': 'てんしょうのらいりゅうけつぁるこあとる',
   'm_10t17': 'きしんとーるまーくすりー',
   'm_10t18': 'そうせいらいしんおめがぜうす',
 
   // 第10弾 読み仮名マップ（光属性）
-  'm_10l1': 'ひかりのしずくぷてぃ',
-  'm_10l2': 'せいこうのよくきしるみえる',
   'm_10l3': 'だいしてんしがぶりえるれくす',
   'm_10l4': 'ほしくずのこじかすてら',
   'm_10l5': 'げっこうのれいじゅうあるてみす',
@@ -7549,17 +7853,10 @@ const CARD_KANA_MAP = {
   'm_10l11': 'きぼうのともしびうぃすぷらいと',
   'm_10l12': 'ほしのうらないしるな',
   'm_10l13': 'しろはとのししゃぴーす',
-  'm_10l14': 'せいそうのきしらんすろっと',
-  'm_10l15': 'てんかいのはくりゅうるみなす',
   'm_10l16': 'ふぉーちゅんせらふ',
-  'm_10l17': 'たいようのしんぱんしゃそら',
   'm_10l18': 'そうせいこうしんおめがあぽろん',
 
   // 第10弾 読み仮名マップ（闇属性）
-  'm_10d1': 'かげのつかいまししゃどう',
-  'm_10d2': 'こくいのまどうひめのくす',
-  'm_10d3': 'めいふのはおうはですれくす',
-  'm_10d4': 'がいこつのせっこうすけるとん',
   'm_10d5': 'くろきしでゅらはん',
   'm_10d6': 'めいかいのましょうあばどん',
   'm_10d7': 'よぎりのくろぎつねくろの',
@@ -7569,34 +7866,186 @@ const CARD_KANA_MAP = {
   'm_10d11': 'やみこうもりばっと',
   'm_10d12': 'きゅうけつはくしゃくどらきゅらのくす',
   'm_10d13': 'くろねこのまじょっこくろえ',
-  'm_10d14': 'まけんのかりうどぶらっど',
   'm_10d15': 'めいかいのしょけいにんぐりむ',
   'm_10d16': 'しんえんのこくりゅうでぃあぼろす',
-  'm_10d17': 'きょむのしにがみたなとす',
   'm_10d18': 'そうせいやみしんおめがばはむーと',
 
   // 第10弾 読み仮名マップ（多色属性）
-  'm_10mc1': 'すいすいのせいれいうんでぃーねりーふ',
-  'm_10mc2': 'れっかのじゅしんいぐにすとれんと',
-  'm_10mc3': 'らいじゅのげんじゅうらいこうゔぇるで',
-  'm_10mc4': 'せいじゅのしゅごてんしえるだるみなす',
-  'm_10mc5': 'ふしょくのめいじゅしんはですそーん',
-  'm_10mc6': 'じょうききかんりゅうすちーむどれいく',
-  'm_10mc7': 'らんかいのらいじんりゅうりゔぁいあぼると',
-  'm_10mc8': 'せいかいのせいじょせれすてぃあるな',
   'm_10mc9': 'しんえんのひょうまりゅうこきゅーとすのくす',
-  'm_10mc10': 'ばくらいのせんしんばるかんとーる',
-  'm_10mc11': 'ぐれんのたいようしんちょうほるす',
-  'm_10mc12': 'れんごくのまおういふりーとでぃあぼろす',
-  'm_10mc13': 'てんらいのせいきしみかえるぼると',
-  'm_10mc14': 'しでんのめいふりゅういんどらのくす',
-  'm_10mc15': 'たそがれのそうせいてんしるしふぇる',
-  'm_10mc16': 'ばんしょうさんきょくりゅうがいあおけあのす',
-  'm_10mc17': 'ばんしょうさんきょくりゅういぐにすいんどら',
-  'm_10mc18': 'ばんしょうさんきょくりゅうそるせらふぃむ',
-  'm_10mc19': 'ばんしょうさんきょくりゅうあびすてんぺすと',
   'm_10mc20': 'てんげんさんきょくりゅうくろのするみなす',
-  'm_10mc21': 'てんげんさんきょくりゅうゔぇのむぼるけーの'
+  'm_10mc21': 'てんげんさんきょくりゅうゔぇのむぼるけーの',
+
+  // 第11弾 読み仮名マップ（草属性（18種））
+  'm_11g1': 'ほしめのせいれいすぷらいと',
+  'm_11g2': 'すいせいのわかじかあすとらでぃあ',
+  'm_11g3': 'せいじゅていあすとらるせこいあ',
+  'm_11g4': 'ほしくずきのこみこ',
+  'm_11g5': 'つきかげのようかないとぶるーむ',
+  'm_11g6': 'しゅうえんのせいかもるふぉふろーら',
+  'm_11g7': 'かぜきりばったぜふぁー',
+  'm_11g8': 'れっぷうのすいけんしかまきりまる',
+  'm_11g9': 'とげもりのはりねずみはりむ',
+  'm_11g10': 'すいがんのごじゅうそーんがーど',
+  'm_11g11': 'ほしすのことりぴぴりーふ',
+  'm_11g12': 'ひすいはねのちょうふぁるふぁ',
+  'm_11g13': 'よつばのからがいらっきーしぇる',
+  'm_11g14': 'せいしんのゆみてしるふぃあ',
+  'm_11g15': 'しんそうのりょくきしえめらるどぜくす',
+  'm_11g16': 'せいみゃくりゅうあるかでぃありーふ',
+  'm_11g17': 'だいせいりんのしゅごしんおべろん',
+  'm_11g18': 'しんそうじゅしんじぇねしすせふぃろと',
+
+  // 第11弾 読み仮名マップ（水属性（18種））
+  'm_11w1': 'しずくのほしこしずくん',
+  'm_11w2': 'そうせいぎょあくあめてお',
+  'm_11w3': 'せいかいげいあすとらるけーとす',
+  'm_11w4': 'りゅうひょうあざらしふりーず',
+  'm_11w5': 'せいひょうのしろくまぐれいしあ',
+  'm_11w6': 'きょくせいひょうりゅうぜろこきゅーとす',
+  'm_11w7': 'せいこうくらげるみーじぇりー',
+  'm_11w8': 'ぎんがくらげねびゅらじぇりー',
+  'm_11w9': 'さんごやどかりしぇるぼ',
+  'm_11w10': 'そうしょうこうかくくりすたるくらぶ',
+  'm_11w11': 'ゆうすいのかわうそみずは',
+  'm_11w12': 'りゅうせいいるかすてらどるふぃん',
+  'm_11w13': 'とうせいのうみがめあいすとーたす',
+  'm_11w14': 'せいちょうのうたひめろーれらい',
+  'm_11w15': 'そうきゅうのけんぎょそーどふぃっしゅ',
+  'm_11w16': 'せいがのすいじんりゅうみずちあすとら',
+  'm_11w17': 'ひょうかいていぽせいどんのゔぁ',
+  'm_11w18': 'しんそうかいしんれゔぃあえたにてぃ',
+
+  // 第11弾 読み仮名マップ（炎属性（18種））
+  'm_11f1': 'せいかのたねぽぽふれいむ',
+  'm_11f2': 'りゅうせいぎつねふれいむてーる',
+  'm_11f3': 'こうせいふしちょうのゔぁふぇにっくす',
+  'm_11f4': 'ようがんやもりまぐまりん',
+  'm_11f5': 'しゃくせいりゅうさらまんふれあ',
+  'm_11f6': 'ばくせいこうりゅうそるどらぐーん',
+  'm_11f7': 'ほしあかりのこおにうぃすぷん',
+  'm_11f8': 'こうとうのまどうしらんたんのくす',
+  'm_11f9': 'ひのこうりぼうばーんぼあ',
+  'm_11f10': 'えんかくのせんぎゅうたうろすいぐにす',
+  'm_11f11': 'せいかぼむこめっと',
+  'm_11f12': 'かげろういぬしりうすぱっぷ',
+  'm_11f13': 'さばくのえんかつすこーぴおそる',
+  'm_11f14': 'ほしかじのきょしょうへぱいすとす',
+  'm_11f15': 'ぐれんせいきしぶれいずあるたいる',
+  'm_11f16': 'こうせいししおうれぐるすふれあ',
+  'm_11f17': 'せきせいのまじんあれすいんふぇるの',
+  'm_11f18': 'しんそうえんしんぷろめてうすのゔぁ',
+
+  // 第11弾 読み仮名マップ（雷属性（18種））
+  'm_11t1': 'せいでんりすぼるとん',
+  'm_11t2': 'らいせいろうらいとにんぐはうんど',
+  'm_11t3': 'てんらいこうらいがあすとらる',
+  'm_11t4': 'ほしはぐるまぎあぼると',
+  'm_11t5': 'せいどうきへいてらすぱーく',
+  'm_11t6': 'ちょうじげんきどうあーくぜうす',
+  'm_11t7': 'せんこうつばめすらっしゅ',
+  'm_11t8': 'せいせんのはやぶさゔぇがぼると',
+  'm_11t9': 'ちくせいすらいむあんぺあ',
+  'm_11t10': 'じかいのまどうしまぐねくろのす',
+  'm_11t11': 'せいでんねこびりにゃ',
+  'm_11t12': 'いなずまはちわっとびー',
+  'm_11t13': 'らいうんのせいれいくらうでぃ',
+  'm_11t14': 'せいきょうのろっかーあんぺら',
+  'm_11t15': 'じんらいせいきしとーるすたー',
+  'm_11t16': 'てんせいらいりゅうくぇーさーどらご',
+  'm_11t17': 'らいていいんどらしんぎゅらりてぃ',
+  'm_11t18': 'しんそうらいじんらぷらすぜうす',
+
+  // 第11弾 読み仮名マップ（光属性（18種））
+  'm_11l1': 'せいこうのこばとるみね',
+  'm_11l2': 'はくせいのせいちょうすわんせれね',
+  'm_11l3': 'してんしせらふぃむじぇねしす',
+  'm_11l4': 'せいうんひつじすたーうーる',
+  'm_11l5': 'こうかんのぼくしんありえすのゔぁ',
+  'm_11l6': 'きょっこうせいばぺがさすおりじん',
+  'm_11l7': 'せいれいのようせいべるる',
+  'm_11l8': 'ぎょうしょうのみこおーろらべる',
+  'm_11l9': 'はくぎんのたてへいいーじすこ',
+  'm_11l10': 'せいじょうのしゅごしゃほーりーうぉーる',
+  'm_11l11': 'げっこううさぎるなりー',
+  'm_11l12': 'ほしよみのふくろうおうるそふぃあ',
+  'm_11l13': 'せいしょくのしゅごれいるくす',
+  'm_11l14': 'ぎょうこうのせいきしがぶりえるあーく',
+  'm_11l15': 'せいきのせいじょくららるみなす',
+  'm_11l16': 'はくせいせいりゅうあるびれおどーん',
+  'm_11l17': 'たいようのしんぱんしんそらりすれくす',
+  'm_11l18': 'しんそうこうしんえるあすとらる',
+
+  // 第11弾 読み仮名マップ（闇属性（18種））
+  'm_11d1': 'よいやみこうもりしゃどうぃー',
+  'm_11d2': 'せいしょくのきゅうけつきのくとぶらっど',
+  'm_11d3': 'しゅうやのはおうどらきゅらえくりぷす',
+  'm_11d4': 'くろぼしねこみすてりー',
+  'm_11d5': 'げっしょくひょうぱんさーのくす',
+  'm_11d6': 'こくうせいりゅうゔぉいどふぇんりる',
+  'm_11d7': 'ほしくずのぼうれいふぁんとみー',
+  'm_11d8': 'めいせいのしにがみれいすおめが',
+  'm_11d9': 'せいもうぐもうぇぶのくす',
+  'm_11d10': 'やみおりのじょろうぐもあらくねだすく',
+  'm_11d11': 'よがらすくろうだすく',
+  'm_11d12': 'せいどくのこくじゃおろちみすと',
+  'm_11d13': 'ほしかげのどうけしじぇすたーのわーる',
+  'm_11d14': 'あんせいのあさしんしゃどうえっじ',
+  'm_11d15': 'しんえんのせんせいじゅつしかさんどら',
+  'm_11d16': 'ぶらっくほーるりゅうにひるどらご',
+  'm_11d17': 'しゅうえんのまおうたるたろすぜくす',
+  'm_11d18': 'しんそうあんしんにゅくすおめが',
+
+  // 第11弾 読み仮名マップ（多色2色（15種））
+  'm_11mc1': 'せいせんのせいれいみずほしるふ',
+  'm_11mc2': 'こうじゅのしゅごじゅうばるさむふれあ',
+  'm_11mc3': 'しっぷうらいろくしるゔぁぼると',
+  'm_11mc4': 'すいこうのせいてんしふろーらるみな',
+  'm_11mc5': 'どくぎりのげんろくゔぇのむのくす',
+  'm_11mc6': 'せいらんのじょうきりゅうすちーむのゔぁ',
+  'm_11mc7': 'そうらいのせいかいりゅうてんぺすとどらご',
+  'm_11mc8': 'ひょうせいのしんじょせれすてあくあ',
+  'm_11mc9': 'しんえんのほしざめあびすしゃーく',
+  'm_11mc10': 'ちょうしんせいのらいえんしんゔぁるかんぜくす',
+  'm_11mc11': 'ぎょうせいのたいようしんあぽろんのゔぁ',
+  'm_11mc12': 'こくえんのせいまおうあすもでうすのくす',
+  'm_11mc13': 'せいらいのしてんしらみえるぼると',
+  'm_11mc14': 'しこくのせいらいろうかおすふぇんりる',
+  'm_11mc15': 'そうせいのちょうていしゃあすとらばらんす',
+
+  // 第11弾 読み仮名マップ（多色3色「星界三皇竜」USRモンスター（6種））
+  'm_11mc16': 'せいかいさんこうりゅうてらおけあのす',
+  'm_11mc17': 'せいかいさんこうりゅうのゔぁゔぉるか',
+  'm_11mc18': 'せいかいさんこうりゅうへりおすがいあ',
+  'm_11mc19': 'せいかいさんこうりゅうれゔぃあゔぉいど',
+  'm_11mc20': 'しんそうさんこうりゅうえおんるみなす',
+  'm_11mc21': 'しんそうさんこうりゅうべのむえくりぷす',
+
+  // 第11弾 読み仮名マップ（アイテム（グッズ）（9種））
+  'i_11_1': 'せいかいのきょうせいてんいぶえ',
+  'i_11_2': 'しゅうえんのてんびん',
+  'i_11_3': 'あすとらるどれいん',
+  'i_11_4': 'せいかいぐんのしんげきか',
+  'i_11_5': 'しんそうのせいろやく',
+  'i_11_6': 'せいかいのもくしろく',
+  'i_11_7': 'しんそうのよびがね',
+  'i_11_8': 'せいかのしんかせき',
+  'i_11_9': 'せいかんえねるぎーろ',
+
+  // 第11弾 読み仮名マップ（装備アイテム（6種））
+  'eq_11_1': 'せいきょくのはんげきよろい',
+  'eq_11_2': 'こうせいのはかん',
+  'eq_11_3': 'せいふうのつばさぐつ',
+  'eq_11_4': 'しんそうのせいこうけん',
+  'eq_11_5': 'せいかいのしゅごだて',
+  'eq_11_6': 'せいそうしんのじんぎ',
+
+  // 第11弾 読み仮名マップ（スペシャルカード（6種））
+  's_11_1': 'せいかいてんいのかがみ',
+  's_11_2': 'じくうはんてんのすなどけい',
+  's_11_3': 'せいえんからのしょうかん',
+  's_11_4': 'せいかいのぷりずむけっしょう',
+  's_11_5': 'しんそうしょうかんのぎ',
+  's_11_6': 'せいかいしんそうのきせき'
 };
 
 // タイプ・属性の並び順スコア
@@ -8638,8 +9087,8 @@ function cleanupOnlinePresenceOnUnload() {
   } catch (e) {}
 }
 
-window.addEventListener('beforeunload', cleanupOnlinePresenceOnUnload);
-window.addEventListener('pagehide', cleanupOnlinePresenceOnUnload);
+window.addEventListener('beforeunload', () => { if (typeof leaveOnlinePresence === 'function') leaveOnlinePresence(true); cleanupOnlinePresenceOnUnload(); });
+window.addEventListener('pagehide', () => { if (typeof leaveOnlinePresence === 'function') leaveOnlinePresence(true); cleanupOnlinePresenceOnUnload(); });
 
 function playerIdToPeerId(playerId) {
   const raw = String(playerId || '').trim();
@@ -8957,6 +9406,7 @@ async function startMatchmaking(mode) {
   matchmakingFailedPeers.clear();
   isMatchmakingActive = true;
   isRatedMatch = (mode === 'rated');
+  if (typeof updateOnlinePresenceState === 'function') updateOnlinePresenceState(true);
 
   const statusEl = document.getElementById('match-status');
   statusEl.style.color = 'var(--accent-gold)';
@@ -9057,6 +9507,7 @@ async function startMatchmaking(mode) {
       }
     }, 1500);
   }
+  if (typeof updateOnlinePresenceState === 'function') updateOnlinePresenceState(true);
 }
 
 async function cancelMatchmaking() {
@@ -9076,6 +9527,7 @@ async function cancelMatchmaking() {
       peer_id: inActivePvP ? myPeerId : null
     }).eq('id', currentUser.id);
   }
+  if (typeof updateOnlinePresenceState === 'function') updateOnlinePresenceState(true);
 }
 
 // 6722行目付近: connectDirectPeer を async にして先頭でチェック
@@ -13048,6 +13500,316 @@ async function finishBattle(outcome, reason) {
   openModal('modal-result');
 }
 
+
+// ============================================================================
+// 8.5. REALTIME ONLINE PLAYER PRESENCE (Supabase Presence + Local Fallback)
+// ============================================================================
+const ONLINE_PRESENCE_CHANNEL = 'ec-online-presence';
+const LOCAL_PRESENCE_BC_NAME = 'ec_online_presence_local_v1';
+let _onlinePresenceCh = null;
+let _onlinePresenceSbRef = null;
+let _onlinePresenceSubscribed = false;
+let _onlinePresenceTrackedKey = null;
+let _onlineLastStatus = null;
+let _onlineStatusTimer = null;
+let _localPresenceBC = null;
+let _localPresenceTabId = 'tab-' + Math.random().toString(36).slice(2, 10) + '-' + Date.now();
+let _localPresencePeers = new Map();
+let _localPresenceHeartbeat = null;
+
+function getCurrentOnlineStatus() {
+  if (typeof battleState !== 'undefined' && battleState && !battleState.finished && battleState.mode === 'pvp') {
+    return 'battle';
+  }
+  if (typeof isMatchmakingActive !== 'undefined' && isMatchmakingActive) {
+    return 'waiting';
+  }
+  return 'idle';
+}
+
+function getPresenceCountsText(val) {
+  return (val === null || val === undefined || Number.isNaN(val)) ? '-' : String(val);
+}
+
+function renderOnlinePresenceUI({ total, waiting, battle, mode }) {
+  const isLive = mode === 'live';
+  const isLocal = mode === 'local';
+  const dotCls = 'online-dot' + (isLive ? ' live' : (isLocal ? ' local' : ''));
+  const modeLabel = isLive
+    ? 'Supabase ライブ集計'
+    : (isLocal ? 'ローカル（同一ブラウザ内）' : (mode === 'connecting' ? '接続中...' : '再接続待機中'));
+
+  const totalTxt = getPresenceCountsText(total);
+  const waitTxt = getPresenceCountsText(waiting);
+  const batTxt = getPresenceCountsText(battle);
+
+  const ids = [
+    ['hdr-online-dot', dotCls, null],
+    ['login-online-dot', dotCls, null],
+    ['home-online-dot', dotCls, null],
+    ['pvp-online-dot', dotCls, null],
+  ];
+  for (const [id, cls] of ids) {
+    const el = document.getElementById(id);
+    if (el) el.className = cls;
+  }
+  const setText = (id, val) => { const el = document.getElementById(id); if (el) el.textContent = val; };
+  setText('hdr-online-count', totalTxt);
+  setText('login-online-count', totalTxt);
+  setText('login-online-mode', isLive ? '（ライブ）' : (isLocal ? '（ローカル）' : ''));
+  setText('home-online-total', totalTxt);
+  setText('home-online-waiting', waitTxt);
+  setText('home-online-battle', batTxt);
+  setText('home-online-mode-label', modeLabel);
+  setText('pvp-online-total', totalTxt);
+  setText('pvp-online-waiting', waitTxt);
+  setText('pvp-online-battle', batTxt);
+
+  const pvpModeEl = document.getElementById('pvp-online-mode');
+  if (pvpModeEl) {
+    pvpModeEl.textContent = modeLabel;
+    pvpModeEl.className = 'online-mode-tag' + (isLive ? ' live' : (isLocal ? ' local' : ''));
+  }
+  const pvpNoteEl = document.getElementById('pvp-online-note');
+  if (pvpNoteEl) {
+    pvpNoteEl.textContent = isLive
+      ? 'Supabase Realtime Presence で全プレイヤーをリアルタイム集計中（同一アカウントの複数タブは1人としてカウント）。'
+      : (isLocal
+          ? 'Supabase未接続のため、同じブラウザ内で開いているタブ間の人数のみを表示しています。'
+          : 'オンライン人数サーバーに接続しています。接続完了後に自動更新されます。');
+  }
+}
+
+function summarizePresenceState(stateObj) {
+  // Deduplicate by logical player uid so multi-tab sessions count as 1 player.
+  // Priority if same player has multiple tabs: battle > waiting > idle.
+  const rank = { idle: 1, waiting: 2, battle: 3 };
+  const users = new Map();
+  if (stateObj && typeof stateObj === 'object') {
+    Object.keys(stateObj).forEach(key => {
+      const metas = stateObj[key];
+      if (!Array.isArray(metas)) return;
+      metas.forEach(m => {
+        if (!m || !m.uid) return;
+        const uid = String(m.uid);
+        const st = (m.status === 'battle' || m.status === 'waiting') ? m.status : 'idle';
+        const prev = users.get(uid);
+        if (!prev || (rank[st] > rank[prev])) users.set(uid, st);
+      });
+    });
+  }
+  let waiting = 0;
+  let battle = 0;
+  users.forEach(st => {
+    if (st === 'waiting') waiting++;
+    else if (st === 'battle') battle++;
+  });
+  return { total: users.size, waiting, battle };
+}
+
+function stopLocalPresence() {
+  if (_localPresenceHeartbeat) { clearInterval(_localPresenceHeartbeat); _localPresenceHeartbeat = null; }
+  if (_localPresenceBC) {
+    try {
+      _localPresenceBC.postMessage({ type: 'LEAVE', tabId: _localPresenceTabId });
+      _localPresenceBC.close();
+    } catch (e) {}
+    _localPresenceBC = null;
+  }
+  _localPresencePeers.clear();
+}
+
+function broadcastLocalPresence(type = 'BEAT') {
+  if (!_localPresenceBC) return;
+  try {
+    const uid = currentUser ? String(currentUser.id || currentUser.displayId) : null;
+    const status = getCurrentOnlineStatus();
+    if (uid) {
+      _localPresencePeers.set(_localPresenceTabId, { uid, status, ts: Date.now() });
+    } else {
+      _localPresencePeers.delete(_localPresenceTabId);
+    }
+    _localPresenceBC.postMessage({ type, tabId: _localPresenceTabId, uid, status, ts: Date.now() });
+  } catch (e) {}
+}
+
+function refreshLocalPresenceUI() {
+  const now = Date.now();
+  const rank = { idle: 1, waiting: 2, battle: 3 };
+  const users = new Map();
+  for (const [tabId, info] of _localPresencePeers.entries()) {
+    if (!info || now - info.ts > 12000) {
+      _localPresencePeers.delete(tabId);
+      continue;
+    }
+    if (!info.uid) continue;
+    const st = (info.status === 'battle' || info.status === 'waiting') ? info.status : 'idle';
+    const prev = users.get(info.uid);
+    if (!prev || rank[st] > rank[prev]) users.set(info.uid, st);
+  }
+  let waiting = 0, battle = 0;
+  users.forEach(st => {
+    if (st === 'waiting') waiting++;
+    else if (st === 'battle') battle++;
+  });
+  renderOnlinePresenceUI({ total: users.size, waiting, battle, mode: 'local' });
+}
+
+function startLocalPresenceFallback() {
+  stopLocalPresence();
+  if (typeof BroadcastChannel === 'undefined') {
+    renderOnlinePresenceUI({ total: currentUser ? 1 : 0, waiting: 0, battle: 0, mode: 'local' });
+    return;
+  }
+  _localPresenceBC = new BroadcastChannel(LOCAL_PRESENCE_BC_NAME);
+  _localPresenceBC.onmessage = (ev) => {
+    const msg = ev.data;
+    if (!msg || !msg.tabId || msg.tabId === _localPresenceTabId) return;
+    if (msg.type === 'LEAVE' || !msg.uid) {
+      _localPresencePeers.delete(msg.tabId);
+    } else {
+      _localPresencePeers.set(msg.tabId, { uid: msg.uid, status: msg.status, ts: Date.now() });
+      if (msg.type === 'HELLO') broadcastLocalPresence('BEAT');
+    }
+    refreshLocalPresenceUI();
+  };
+  broadcastLocalPresence('HELLO');
+  refreshLocalPresenceUI();
+  _localPresenceHeartbeat = setInterval(() => {
+    broadcastLocalPresence('BEAT');
+    refreshLocalPresenceUI();
+  }, 4000);
+}
+
+function teardownSupabasePresence() {
+  if (_onlinePresenceCh && _onlinePresenceSbRef) {
+    try { _onlinePresenceCh.untrack(); } catch (e) {}
+    try { _onlinePresenceSbRef.removeChannel(_onlinePresenceCh); } catch (e) {}
+  }
+  _onlinePresenceCh = null;
+  _onlinePresenceSbRef = null;
+  _onlinePresenceSubscribed = false;
+  _onlinePresenceTrackedKey = null;
+  _onlineLastStatus = null;
+}
+
+function initOnlinePresence() {
+  ensureOnlineStatusMonitor();
+  if (!sbClient) {
+    teardownSupabasePresence();
+    startLocalPresenceFallback();
+    return;
+  }
+  stopLocalPresence();
+  if (_onlinePresenceCh && _onlinePresenceSbRef === sbClient) {
+    updateOnlinePresenceState(true);
+    return;
+  }
+  teardownSupabasePresence();
+  renderOnlinePresenceUI({ total: null, waiting: null, battle: null, mode: 'connecting' });
+  try {
+    const presenceKey = currentUser ? `user:${currentUser.id}` : `viewer:${_localPresenceTabId}`;
+    const ch = sbClient.channel(ONLINE_PRESENCE_CHANNEL, {
+      config: { presence: { key: presenceKey } }
+    });
+    _onlinePresenceCh = ch;
+    _onlinePresenceSbRef = sbClient;
+
+    const syncHandler = () => {
+      if (_onlinePresenceCh !== ch) return;
+      const summary = summarizePresenceState(ch.presenceState());
+      renderOnlinePresenceUI({ ...summary, mode: 'live' });
+    };
+
+    ch.on('presence', { event: 'sync' }, syncHandler);
+    ch.on('presence', { event: 'join' }, syncHandler);
+    ch.on('presence', { event: 'leave' }, syncHandler);
+
+    ch.subscribe(async (status) => {
+      if (_onlinePresenceCh !== ch) return;
+      if (status === 'SUBSCRIBED') {
+        _onlinePresenceSubscribed = true;
+        _onlineLastStatus = null;
+        await updateOnlinePresenceState(true);
+        syncHandler();
+      } else if (status === 'CLOSED' || status === 'CHANNEL_ERROR' || status === 'TIMED_OUT') {
+        _onlinePresenceSubscribed = false;
+        renderOnlinePresenceUI({ total: null, waiting: null, battle: null, mode: 'connecting' });
+      }
+    });
+  } catch (e) {
+    console.warn('Online presence init error:', e);
+    renderOnlinePresenceUI({ total: null, waiting: null, battle: null, mode: 'offline' });
+  }
+}
+
+async function updateOnlinePresenceState(force = false) {
+  const status = getCurrentOnlineStatus();
+  if (!sbClient) {
+    if (_localPresenceBC) {
+      if (force || status !== _onlineLastStatus) {
+        _onlineLastStatus = status;
+        broadcastLocalPresence('BEAT');
+        refreshLocalPresenceUI();
+      }
+    }
+    return;
+  }
+  if (!_onlinePresenceCh || !_onlinePresenceSubscribed) return;
+
+  const uid = currentUser ? String(currentUser.id) : null;
+  if (!uid) {
+    if (_onlinePresenceTrackedKey) {
+      try { await _onlinePresenceCh.untrack(); } catch (e) {}
+      _onlinePresenceTrackedKey = null;
+      _onlineLastStatus = null;
+    }
+    return;
+  }
+  if (!force && _onlinePresenceTrackedKey === uid && _onlineLastStatus === status) return;
+  _onlinePresenceTrackedKey = uid;
+  _onlineLastStatus = status;
+  try {
+    await _onlinePresenceCh.track({
+      uid,
+      status,
+      mode: (typeof isMatchmakingActive !== 'undefined' && isMatchmakingActive)
+        ? (typeof isRatedMatch !== 'undefined' && isRatedMatch ? 'rated' : 'casual')
+        : null,
+      ts: Date.now()
+    });
+  } catch (e) {
+    console.warn('Online presence track error:', e);
+  }
+}
+
+function leaveOnlinePresence(isUnload = false) {
+  if (_localPresenceBC) {
+    try {
+      _localPresenceBC.postMessage({ type: 'LEAVE', tabId: _localPresenceTabId });
+      _localPresencePeers.delete(_localPresenceTabId);
+      if (!isUnload) refreshLocalPresenceUI();
+    } catch (e) {}
+  }
+  if (_onlinePresenceCh) {
+    try { _onlinePresenceCh.untrack(); } catch (e) {}
+    _onlinePresenceTrackedKey = null;
+    _onlineLastStatus = null;
+    if (isUnload && _onlinePresenceSbRef) {
+      try { _onlinePresenceSbRef.removeChannel(_onlinePresenceCh); } catch (e) {}
+      _onlinePresenceCh = null;
+      _onlinePresenceSubscribed = false;
+    }
+  }
+}
+
+function ensureOnlineStatusMonitor() {
+  if (_onlineStatusTimer) return;
+  _onlineStatusTimer = setInterval(() => {
+    updateOnlinePresenceState(false);
+  }, 5000);
+}
+
 // ============================================================================
 // 9. BOOTSTRAP
 // ============================================================================
@@ -14952,7 +15714,7 @@ function renderMemoryUI() {
 // ELEMENTAL CHRONICLE: WebP Card Art Pack Manager (2-Split + IndexedDB)
 // ============================================================================
 (function() {
-  const TOTAL_CARDS = 468;
+  const TOTAL_CARDS = 581;
   const IDB_NAME = 'ec_card_art_db';
   const IDB_VERSION = 1;
   const IDB_STORE = 'packs';
