@@ -4623,10 +4623,12 @@ function showVersionBlockScreen(requiredVer, latestVer, message, updateUrl) {
     document.getElementById('version-block-msg').textContent = message;
   }
   const linkEl = document.getElementById('version-block-link');
-  if (updateUrl && /^https?:\/\//i.test(updateUrl.trim())) {
+  const isV2OrAbove = compareVersions(APP_VERSION, 'v2.0.0') >= 0;
+  if (!isV2OrAbove && updateUrl && /^https?:\/\//i.test(updateUrl.trim())) {
     linkEl.href = updateUrl.trim();
     linkEl.style.display = 'inline-block';
   } else {
+    linkEl.removeAttribute('href');
     linkEl.style.display = 'none';
   }
   overlay.style.display = 'flex';
